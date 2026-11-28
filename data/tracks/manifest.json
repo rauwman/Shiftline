@@ -290,6 +290,18 @@
       "sha256": "9cb281cc64a568505deed3f4c48ca255bbcea9fdab56b7ff1178d3ca3a3ad47f"
     },
     {
+      "id": "barber_2026",
+      "config": null,
+      "lengthM": 3717.4,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/barber_2026.json",
+      "sha256": "220351cb83b5118556b801ceed4c87fff82346ccee78064d9eb85ad0f0da6775"
+    },
+    {
       "id": "barber_full",
       "config": null,
       "lengthM": 3697.7,
@@ -396,6 +408,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/barcelona_rallycross.json",
       "sha256": "2a895928029ad49d933ff71be5d04258f9b826615702f7dd9837322af56bd754"
+    },
+    {
+      "id": "barkriver",
+      "config": null,
+      "lengthM": 2201.6,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/barkriver.json",
+      "sha256": "9dea25f5fa920ea738d6417ced1e87bd8356fa3482709665ace14d6ac2755d85"
     },
     {
       "id": "bathurst",
@@ -2378,6 +2402,66 @@
       "sha256": "ec23f16de5ee5025c940ae74e9031bbf398ca60a00f8565ecf8a55e95bd84b3f"
     },
     {
+      "id": "mexicocity_gphistoric",
+      "config": "Mexican Grand Prix",
+      "lengthM": 4301.4,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/mexicocity_gphistoric.json",
+      "sha256": "d3884fc36711105a6aa8e97d29f6ebb995dc9543752ab614e478b366092d63c8"
+    },
+    {
+      "id": "mexicocity_national",
+      "config": "National",
+      "lengthM": 3905.7,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/mexicocity_national.json",
+      "sha256": "c9849be2dc71532a13cc8d147bfa33934f2281d30e74cad82246abf79523b3f9"
+    },
+    {
+      "id": "mexicocity_nationalhistoric",
+      "config": "National Historic",
+      "lengthM": 3837.7,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/mexicocity_nationalhistoric.json",
+      "sha256": "0bfdebcafe0bf6ede4990deef8af1016db8c59d7a8a92f6d97e31e268e1d4d1f"
+    },
+    {
+      "id": "mexicocity_oval",
+      "config": "Oval",
+      "lengthM": 1591,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/mexicocity_oval.json",
+      "sha256": "3e914b1a07f9af01baedcea46907b224f638b6aaec43a8f183de48aa876116fa"
+    },
+    {
+      "id": "mexicocity_ovalstadium",
+      "config": "Oval Stadium",
+      "lengthM": 1667.5,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/mexicocity_ovalstadium.json",
+      "sha256": "757dbbc80a0c1a675712dffd7c80a7c5435cb15f57b4e4da22fa5834a37b07cf"
+    },
+    {
       "id": "miami",
       "config": null,
       "lengthM": 5399.5,
@@ -3158,6 +3242,30 @@
       "sha256": "1fe34e9538cd1e10bb4394d26eb79fa35b5a38b1acdd682580aab3c76b88f72e"
     },
     {
+      "id": "oran_northb",
+      "config": null,
+      "lengthM": 798.1,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "checked",
+      "source": "SIMRacingApps",
+      "file": "layouts/oran_northb.json",
+      "sha256": "5afc3576f398e66eff5681e73c177a7b609fc8486c0be8af6bdc969494a89fe0"
+    },
+    {
+      "id": "oran_south",
+      "config": null,
+      "lengthM": 1645.2,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "checked",
+      "source": "SIMRacingApps",
+      "file": "layouts/oran_south.json",
+      "sha256": "08fa66c326106b1806824c0b14afb1b9b27ddd80dfe33178f29e92d19d2c80f7"
+    },
+    {
       "id": "oschersleben_alt",
       "config": null,
       "lengthM": 3681.1,
@@ -3456,6 +3564,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/phoenix_oval.json",
       "sha256": "2592d0bd9c216183bc24e79352aea471d6c794122977ba585168605034f0a5bc"
+    },
+    {
+      "id": "phoenix_road",
+      "config": null,
+      "lengthM": 2410.9,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "checked",
+      "source": "SIMRacingApps",
+      "file": "layouts/phoenix_road.json",
+      "sha256": "5dd2948a36576512203a83579210168c44ac4091ef5b60370a86d0db6e0c9cce"
     },
     {
       "id": "pocono_2016",
@@ -4896,6 +5016,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/wheatland.json",
       "sha256": "69bc56a77a195348064fefd81045d5551b11cad21318b134dbe0cedfc68db939"
+    },
+    {
+      "id": "wildwest_full",
+      "config": null,
+      "lengthM": 1404.8,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "checked",
+      "source": "SIMRacingApps",
+      "file": "layouts/wildwest_full.json",
+      "sha256": "6b89a7c6e1a9defc887177ec405ba3b09996ef9e73d04a3dc7fdb3a07d47aa66"
     },
     {
       "id": "williamsgrove",
