@@ -580,14 +580,14 @@
     {
       "id": "california_interiora",
       "config": null,
-      "lengthM": 2408.8,
+      "lengthM": 2408.7,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "Imported",
       "file": "bysa/layouts/california_interiora.json",
-      "sha256": "526ea0dbefd1d95234bde2794aedcb1ec755ba2494dc8d6d59dbb9598c7f23e6"
+      "sha256": "cf92a0dad6be14b705282f6ae678120bdf04d1de3dd27b65653867203ea1e61a"
     },
     {
       "id": "california_moto",
@@ -1308,6 +1308,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/hockenheim_pec_pecouter.json",
       "sha256": "40ee81f3c8ad75343b9b113adce38d0ddc5edfd00cdcbd4a1c038b8128f6d8f6"
+    },
+    {
+      "id": "hockenheim_pec_pecwest",
+      "config": null,
+      "lengthM": 993.9,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "checked",
+      "source": "SIMRacingApps",
+      "file": "layouts/hockenheim_pec_pecwest.json",
+      "sha256": "d8b9a0d4b5188e0251c913c1aec11919d127e674b3f68ee003638dc225772b2d"
     },
     {
       "id": "hockenheim_shorta",
@@ -3132,6 +3144,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/oran_north.json",
       "sha256": "35656fc4c836e502ec189c5ff92369b33d1ee7398b8d19eaf2c72d4bff435548"
+    },
+    {
+      "id": "oran_northa",
+      "config": null,
+      "lengthM": 1173.8,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "checked",
+      "source": "SIMRacingApps",
+      "file": "layouts/oran_northa.json",
+      "sha256": "1fe34e9538cd1e10bb4394d26eb79fa35b5a38b1acdd682580aab3c76b88f72e"
     },
     {
       "id": "oschersleben_alt",
