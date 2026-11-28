@@ -15,6 +15,13 @@
       "license": "ODbL-1.0",
       "url": "https://www.openstreetmap.org/copyright",
       "licenseFolder": "LICENSES/OpenStreetMap"
+    },
+    {
+      "name": "CC BY-SA",
+      "displayName": "Layers under CC BY-SA (credit per layout)",
+      "license": "CC-BY-SA",
+      "url": "LICENSES/CC-BY-SA/ATTRIBUTION.md",
+      "licenseFolder": "LICENSES/CC-BY-SA"
     }
   ],
   "layouts": [
@@ -569,6 +576,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/california_competition.json",
       "sha256": "bd5e3a0ce52001ef28f3e934508a99409fccafea11cfa903adb9d2f62e0628bf"
+    },
+    {
+      "id": "california_interiora",
+      "config": null,
+      "lengthM": 2408.8,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "Imported",
+      "file": "bysa/layouts/california_interiora.json",
+      "sha256": "526ea0dbefd1d95234bde2794aedcb1ec755ba2494dc8d6d59dbb9598c7f23e6"
     },
     {
       "id": "california_moto",
