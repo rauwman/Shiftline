@@ -6,11 +6,10 @@
     powershell -ExecutionPolicy Bypass -File tools\dev.ps1 -Run start # one item without the menu
 
   Items: start (chat start summary), build (Debug build, errors only), check (gen.py, check.py, Node tests),
-  commit (proposals from .dev\COMMIT.txt or a simple suggestion, trailer, asks before push),
   release (version, notes check, test points, build, tag, GitHub release; with -DryRun it only shows the steps).
   tools\dev.cmd starts the menu with a double click.
   Output of start/build/check goes to .dev\*.txt and the clipboard, the release summary to .dev\RELEASE.txt.
-  Only the commit and release items write to Git (add, commit, tag, push, always after asking). The other items only read it.
+  Only the release item writes to Git (add, commit, tag, push, always after asking). The other items only read it.
 #>
 param([string]$Run = '', [switch]$DryRun)
 
@@ -27,7 +26,6 @@ $script:Chats = @(
     @{ Name = 'Track Data'; Areas = @('area: track data', 'area: track map'); Ids = @('TD');     Match = 'Track Data' }
 )
 
-$script:NoIssueFiles = '^(tools/|\.github/|docs/|README|\.dev/)'
 
 $script:out = New-Object System.Collections.Generic.List[string]
 function Out-Line([string]$text) { Write-Host $text; $script:out.Add($text) }
@@ -208,48 +206,7 @@ function Invoke-Check {
     Save-Out 'CHECK.txt'
 }
 
-# --- commit helpers -------------------------------------------------------------------------------------------------
-# .dev\COMMIT.txt holds proposals written by the chat that made the changes. Blocks are separated by a line with ---
-#   files: tools/check.py, tools/gen.py      (comma separated, paths as in git status)
-#   subject: Fix check.py ...                (English, imperative)
-#   body: one optional line
-#   issue: 12                                (optional)
-
-function Convert-CommitBlock([string[]]$lines) {
-    $b = @{ Files = @(); Subject = ''; Body = ''; Issue = ''; Raw = ($lines -join "`r`n") }
-    foreach ($l in $lines) {
-        if ($l -match '^\s*#' -or -not $l.Trim()) { continue }
-        $i = $l.IndexOf(':')
-        if ($i -lt 1) { continue }
-        $key = $l.Substring(0, $i).Trim().ToLower()
-        $val = $l.Substring($i + 1).Trim()
-        switch ($key) {
-            'files'   { $b.Files = @($val -split '\s*,\s*' | Where-Object { $_ } | ForEach-Object { $_.Replace('\', '/') }) }
-            'subject' { $b.Subject = $val }
-            'body'    { $b.Body = $val }
-            'issue'   { $b.Issue = $val.TrimStart('#') }
-        }
-    }
-    if ($b.Files.Count -eq 0 -or -not $b.Subject) { return $null }
-    return $b
-}
-
-function Read-CommitFile {
-    $file = Join-Path $dev 'COMMIT.txt'
-    $blocks = @()
-    if (-not (Test-Path $file)) { return $blocks }
-    $cur = @()
-    foreach ($line in (@(Get-Content $file -Encoding UTF8) + @('---'))) {
-        if ($line.Trim() -eq '---') {
-            if ($cur.Count -gt 0) {
-                $b = Convert-CommitBlock $cur
-                if ($b) { $blocks += $b }
-            }
-            $cur = @()
-        } else { $cur += $line }
-    }
-    return $blocks
-}
+# --- git helpers (used by the release assistant) -------------------------------------------------------------------
 
 function Get-ChangedFiles {
     $list = @()
@@ -259,56 +216,6 @@ function Get-ChangedFiles {
         $list += $p.Trim('"')
     }
     return $list
-}
-
-function Get-FallbackSuggestion([string[]]$files) {
-    $names = @($files | ForEach-Object { Split-Path $_ -Leaf })
-    $shown = (($names | Select-Object -First 3) -join ', ')
-    if ($names.Count -gt 3) { $shown += ' and ' + ($names.Count - 3) + ' more' }
-    $new = 0
-    foreach ($f in $files) { if (-not (git ls-files -- $f)) { $new++ } }
-    $verb = 'Update'
-    if ($new -eq $files.Count) { $verb = 'Add' }
-    $parts = @()
-    $stat = (git diff HEAD --shortstat -- $files 2>$null)
-    if ($stat) { $parts += ($stat | Out-String).Trim() }
-    if ($new -gt 0) { $parts += ($new.ToString() + ' new file(s)') }
-    return @{ Subject = ($verb + ' ' + $shown); Body = ($parts -join '; ') }
-}
-
-function Ask-Default([string]$prompt, [string]$default) {
-    $shown = $default
-    if (-not $shown) { $shown = 'empty' }
-    $v = Read-Host ($prompt + ' [' + $shown + ']')
-    if ($v -eq '') { return $default }
-    return $v
-}
-
-# Decides the issue line of a commit. Dev tooling and docs never ask for an issue.
-# Returns @{ Number; Close }. Close = the commit finishes the issue ("Closes"), otherwise only "Refs".
-function Resolve-Issue([string[]]$files, [string]$issue) {
-    $result = @{ Number = ''; Close = $false }
-    $number = ([string]$issue).TrimStart('#').Trim()
-    if (-not $number) {
-        $other = @($files | Where-Object { $_ -notmatch $script:NoIssueFiles })
-        if ($other.Count -eq 0) { return $result }
-        try {
-            $json = gh issue list --state open --limit 10 --json number,title 2>$null
-            if ($LASTEXITCODE -eq 0 -and $json) {
-                Write-Host ''
-                Write-Host 'Open issues:'
-                $list = ($json -join "`n") | ConvertFrom-Json
-                foreach ($i in $list) { Write-Host ('  #' + $i.number + '  ' + $i.title) }
-            }
-        } catch { }
-        $number = (Read-Host 'Issue number (Enter = none)').TrimStart('#').Trim()
-    }
-    if (-not $number) { return $result }
-    if ($number -notmatch '^\d+$') { Write-Host 'Not a number, no issue linked.' -ForegroundColor Yellow; return $result }
-    $result.Number = $number
-    $done = Read-Host ('Is #' + $number + ' finished with this commit? (y = close it, Enter = no, only link it)')
-    if ($done -eq 'y') { $result.Close = $true }
-    return $result
 }
 
 function Save-Commit([string[]]$files, [string]$subject, [string]$body, [string]$issue, [bool]$close = $false) {
@@ -337,86 +244,16 @@ function Save-Commit([string[]]$files, [string]$subject, [string]$body, [string]
     return $true
 }
 
-function Invoke-Commit {
-    $ErrorActionPreference = 'Continue'
-    Push-Location $root
-    try {
-        git fetch --quiet origin 2>$null
-        $branch = (git rev-parse --abbrev-ref HEAD).Trim()
-        $behind = (git rev-list --count "HEAD..origin/$branch" 2>$null)
-        if ($behind -and [int]$behind -gt 0) { Write-Host ("origin/$branch has $behind new commits. Run git pull first.") -ForegroundColor Yellow; return }
-        $changed = @(Get-ChangedFiles)
-        if ($changed.Count -eq 0) { Write-Host 'Nothing to commit.'; return }
-
-        # 1. proposals from COMMIT.txt
-        $commitFile = Join-Path $dev 'COMMIT.txt'
-        $left = New-Object System.Collections.ArrayList
-        $usable = @()
-        $unusable = 0
-        foreach ($b in @(Read-CommitFile)) {
-            [void]$left.Add($b)
-            $missing = @($b.Files | Where-Object { $changed -notcontains $_ })
-            if ($missing.Count -eq 0) { $usable += $b } else { $unusable++ }
-        }
-        if ($unusable -gt 0) { Write-Host ("$unusable proposal(s) in COMMIT.txt do not match the changed files and are ignored.") -ForegroundColor Yellow }
-        $committed = 0
-        foreach ($b in $usable) {
-            Write-Host ''
-            Write-Host 'Proposal from COMMIT.txt:' -ForegroundColor Cyan
-            Write-Host ('  files:   ' + ($b.Files -join ', '))
-            Write-Host ('  subject: ' + $b.Subject)
-            Write-Host ('  body:    ' + $b.Body)
-            Write-Host ('  issue:   ' + $b.Issue)
-            $a = Read-Host 'Enter = use it, e = edit, s = skip this one, n = stop'
-            if ($a -eq 'n') { break }
-            if ($a -eq 's') { continue }
-            $subject = $b.Subject; $body = $b.Body; $issue = $b.Issue
-            if ($a -eq 'e') {
-                $subject = Ask-Default 'Subject' $subject
-                $body = Ask-Default 'Body' $body
-            }
-            $iss = Resolve-Issue $b.Files $issue
-            if (Save-Commit $b.Files $subject $body $iss.Number $iss.Close) { $committed++; $left.Remove($b) }
-        }
-        if ($committed -gt 0 -and (Test-Path $commitFile)) {
-            if ($left.Count -eq 0) { Set-Content -Path $commitFile -Value '# all proposals committed' -Encoding UTF8 }
-            else { Set-Content -Path $commitFile -Value (($left | ForEach-Object { $_.Raw }) -join "`r`n---`r`n") -Encoding UTF8 }
-        }
-
-        # 2. everything else by hand, with a simple suggestion
-        $changed = @(Get-ChangedFiles)
-        if ($changed.Count -gt 0) {
-            Write-Host ''
-            Write-Host 'Other changed files:'
-            for ($i = 0; $i -lt $changed.Count; $i++) { Write-Host ('  ' + ($i + 1) + '  ' + $changed[$i]) }
-            $sel = Read-Host 'Commit some of them? a = all, numbers like 1,3, n or Enter = no'
-            if ($sel -and $sel -ne 'n') {
-                if ($sel -eq 'a') { $pick = $changed }
-                else {
-                    $pick = @()
-                    foreach ($n in ($sel -split '[,\s]+' | Where-Object { $_ })) {
-                        $k = [int]$n - 1
-                        if ($k -lt 0 -or $k -ge $changed.Count) { Write-Host "No file $n"; return }
-                        $pick += $changed[$k]
-                    }
-                }
-                if ($pick.Count -gt 0) {
-                    $fb = Get-FallbackSuggestion $pick
-                    $subject = Ask-Default 'Subject (English)' $fb.Subject
-                    $body = Ask-Default 'Body' $fb.Body
-                    $iss = Resolve-Issue $pick ''
-                    if (Save-Commit $pick $subject $body $iss.Number $iss.Close) { $committed++ }
-                }
-            }
-        }
-        if ($committed -eq 0) { Write-Host 'Nothing committed.'; return }
-        $p = Read-Host 'Push now? (y/n)'
-        if ($p -eq 'y') { git push | Out-Host }
-    } finally { Pop-Location }
+function Ask-Default([string]$prompt, [string]$default) {
+    $shown = $default
+    if (-not $shown) { $shown = 'empty' }
+    $v = Read-Host ($prompt + ' [' + $shown + ']')
+    if ($v -eq '') { return $default }
+    return $v
 }
 
 # --- release assistant ----------------------------------------------------------------------------------------------
-# Menu item 5 (item 6 = dry run, changes nothing). Steps:
+# Menu item 4 (item 5 = dry run, changes nothing). Steps:
 #   1 preflight (git state, checks)   2 version   3 notes file   4 test points   5 write version, commit, push
 #   6 build   7 try the installer   8 tag check   9 publish   10 summary in .dev\RELEASE.txt
 # Every step that changes something asks first and any problem stops the run. Run it again to carry on: steps that are
@@ -451,7 +288,7 @@ function Confirm-Step([string]$question) {
 function Stop-Release([string]$text) {
     Write-Host ''
     Write-Host $text -ForegroundColor Yellow
-    Write-Host 'Release stopped here. Run item 5 again to carry on, finished steps are skipped.'
+    Write-Host 'Release stopped here. Run item 4 again to carry on, finished steps are skipped.'
 }
 
 function Get-AheadBehind([string]$branch) {
@@ -591,7 +428,7 @@ function Invoke-Release {
         if ($other.Count -gt 0) {
             Out-Line 'uncommitted changes:'
             $other | Select-Object -First 15 | ForEach-Object { Out-Line ('  ' + $_) }
-            Stop-Release 'Commit or undo these first (menu item 4).'
+            Stop-Release 'Commit or undo these first.'
             return
         }
         $tag = (git describe --tags --abbrev=0 2>$null)
@@ -624,7 +461,7 @@ function Invoke-Release {
             $other = @(Get-ChangedFiles | Where-Object { $allowed -notcontains $_ })
             if ($other.Count -gt 0) {
                 $other | ForEach-Object { Out-Line ('  ' + $_) }
-                Stop-Release 'The checks changed files (gen.py output). Commit them first (menu item 4).'
+                Stop-Release 'The checks changed files (gen.py output). Commit them first.'
                 return
             }
         }
@@ -708,7 +545,7 @@ function Invoke-Release {
         # 8 -------------------------------------------------------------------------------------------------------
         Write-Head '8 Tag check'
         if (-not (Test-TagFree $version)) { Stop-Release 'The tag is taken.'; return }
-        if (@(Get-ChangedFiles).Count -gt 0) { Stop-Release 'There are uncommitted changes. Commit them (item 4) or undo them; the release has to match Git.'; return }
+        if (@(Get-ChangedFiles).Count -gt 0) { Stop-Release 'There are uncommitted changes. Commit them or undo them; the release has to match Git.'; return }
         if (-not (Push-IfAhead $branch)) { Stop-Release 'Everything has to be pushed before the tag is made.'; return }
         $short = (git rev-parse --short HEAD).Trim()
         Out-Line ('tag v' + $version + ' is free, HEAD ' + $short + ' is on origin')
@@ -784,18 +621,16 @@ function Show-Menu {
         Write-Host '  1  Chat start ...'
         Write-Host '  2  Build Debug (errors and warnings only)'
         Write-Host '  3  Checks: gen.py, check.py, Node tests'
-        Write-Host '  4  Commit (with trailer, asks before push)'
-        Write-Host '  5  Release (version, build, tag, GitHub release)'
-        Write-Host '  6  Release dry run (shows the steps, changes nothing)'
+        Write-Host '  4  Release (version, build, tag, GitHub release)'
+        Write-Host '  5  Release dry run (shows the steps, changes nothing)'
         Write-Host '  q  Quit'
         $choice = Read-Host 'Choice'
         switch ($choice) {
             '1' { Show-ChatMenu }
             '2' { Invoke-Build }
             '3' { Invoke-Check }
-            '4' { Invoke-Commit }
-            '5' { Invoke-Release }
-            '6' { Invoke-Release -DryRun }
+            '4' { Invoke-Release }
+            '5' { Invoke-Release -DryRun }
             'q' { return }
             default { Write-Host 'Unknown choice' }
         }
@@ -807,7 +642,6 @@ switch ($Run) {
     'start' { Show-ChatStart }
     'build' { Invoke-Build }
     'check' { Invoke-Check }
-    'commit' { Invoke-Commit }
     'release' { Invoke-Release -DryRun:$DryRun }
     default { throw "Unknown item: $Run" }
 }
