@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -123,14 +122,12 @@ namespace Shiftline.Plugin
     }
 
     /// <summary>
-    /// The track shapes shipped with the plugin (data/tracks, as Shiftline.Tracks.zip in Public Documents\Shiftline\Tracks; the
-    /// copy zipped into the DLL is only the fallback until it is removed) plus
+    /// The track shapes shipped with the plugin (data/tracks, as Shiftline.Tracks.zip in Public Documents\Shiftline\Tracks) plus
     /// the user's own files in PluginsData\Shiftline\Tracks, which win. Loaded once in the background; until then IsReady is
     /// false and the Track Map draws its line or ring.
     /// </summary>
     internal static class TrackLibrary
     {
-        private const string ResourceName = "Shiftline.tracks.zip";
         private const int SupportedFormat = 1;      // manifest formatVersion this loader understands
         private static readonly TimeSpan WatchEvery = TimeSpan.FromSeconds(15);
         private static readonly object Gate = new object();
@@ -251,8 +248,8 @@ namespace Shiftline.Plugin
         }
 
         /// <summary>
-        /// The shipped shapes: the track file of the plugin release (Public Documents\Shiftline\Tracks) first; while the DLL still
-        /// embeds a copy, that one is the fallback when the file is missing, unreadable or of a newer format.
+        /// The shipped shapes: the track file of the plugin release (Public Documents\Shiftline\Tracks). When it is missing,
+        /// unreadable or of a newer format there are no shipped shapes (Problem says why); the start downloads it again.
         /// </summary>
         private static void LoadShipped(Dictionary<string, TrackLayout> layouts, Dictionary<string, TrackSource> sources)
         {
@@ -298,17 +295,7 @@ namespace Shiftline.Plugin
                 }
             }
 
-            using (Stream embedded = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName))
-            {
-                if (embedded == null)
-                {
-                    Problem = externalProblem ?? "No track shapes found (the track file is missing).";
-                    return;
-                }
-
-                LoadZip(embedded, layouts, sources);
-                PluginLog.Info("Track Map: track shapes read from the copy inside the plugin.");
-            }
+            Problem = externalProblem ?? "No track shapes found (the track file is missing).";
         }
 
         private static void LoadZip(Stream stream, Dictionary<string, TrackLayout> layouts, Dictionary<string, TrackSource> sources)

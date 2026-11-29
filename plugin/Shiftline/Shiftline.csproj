@@ -274,16 +274,6 @@
     </Page>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- Track Map: the track shapes in data/tracks are zipped at build time and embedded as "Shiftline.tracks.zip"
-       (decision of 2026-11-12, variant C). Without data/tracks/manifest.json the plugin builds without track shapes. -->
-  <Target Name="ZipTrackData" BeforeTargets="BeforeBuild" Condition="Exists('$(MSBuildProjectDirectory)\..\..\data\tracks\manifest.json')">
-    <ZipDirectory SourceDirectory="$(MSBuildProjectDirectory)\..\..\data\tracks" DestinationFile="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)tracks.zip" Overwrite="true" />
-    <ItemGroup>
-      <EmbeddedResource Include="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)tracks.zip">
-        <LogicalName>Shiftline.tracks.zip</LogicalName>
-      </EmbeddedResource>
-    </ItemGroup>
-  </Target>
   <!-- Debug builds put the current data/tracks where the plugin reads it (Public Documents\Shiftline\Tracks, see TrackPack.cs);
        released plugins get the file from the installer, the updater or their own release. -->
   <Target Name="CopyTrackDataDebug" AfterTargets="Build" Condition=" '$(Configuration)' == 'Debug' And Exists('$(MSBuildProjectDirectory)\..\..\data\tracks\manifest.json') ">
