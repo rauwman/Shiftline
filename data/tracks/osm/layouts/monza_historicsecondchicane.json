@@ -11,7 +11,9 @@
       "trackIds": []
     },
     "simhub": {
-      "trackCodes": []
+      "trackCodes": [
+        "assettocorsa/ks_monza66-full"
+      ]
     }
   },
   "center": [

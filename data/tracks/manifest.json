@@ -266,6 +266,18 @@
       "sha256": "5a75e33e5eb94519ebfc0857a6d8008bd3e19d99d725e845594a8b15ccb3b090"
     },
     {
+      "id": "azure_circuit_azure_circuit_2021",
+      "config": "de Monaco",
+      "lengthM": 3311.1,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/azure_circuit_azure_circuit_2021.json",
+      "sha256": "caa219b7aff5fa2c72140d05d0c40be6743b8b471107932b26e42692835edea0"
+    },
+    {
       "id": "bahrain",
       "config": "Grand Prix",
       "lengthM": 5409.3,
@@ -768,6 +780,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/charlotte_2018_rovallong.json",
       "sha256": "71c4904d63aea23a24753369c871e50f2de9a84fc279082980928f8632d5304a"
+    },
+    {
+      "id": "charlotte_2025_rallycrosslong_nojoker",
+      "config": "Dirt Road",
+      "lengthM": 1366.5,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/charlotte_2025_rallycrosslong_nojoker.json",
+      "sha256": "faaeb41f2aa687890f037a1e20eb3e784faac3bce8a3271aa45542276dbe511c"
     },
     {
       "id": "charlotte_fullroadcourse",
@@ -2699,7 +2723,7 @@
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/monza_full.json",
-      "sha256": "170ef14418f6bb3b46c301ed3ff5c9e3642d548612e9b0730e9a260e1a1a2f05"
+      "sha256": "4cc71e9859c34d3588b33244f9b3ab6701f1ae7691f48d5f6850fbf38ca8821a"
     },
     {
       "id": "monza_gpsecondchicane",
@@ -2735,7 +2759,7 @@
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/monza_historicsecondchicane.json",
-      "sha256": "a7e71081d7fda596c1b817b51ed7c67c58582c29413430edc3369656c9c25faa"
+      "sha256": "90e60e9e688e5cf874fed91809f5fcec9ff191d777f88cca9716a29f02973294"
     },
     {
       "id": "monza_junior",
@@ -3144,6 +3168,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/nurburgring_nordschleife.json",
       "sha256": "48667080a5381a94f35ca3912fdc32dc2b784b0fd3f44b1561602aadb7b5abfb"
+    },
+    {
+      "id": "nurburgring_nordschleifetourist",
+      "config": "Touristenfahrten",
+      "lengthM": 20738.6,
+      "closed": true,
+      "points": 1038,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/nurburgring_nordschleifetourist.json",
+      "sha256": "01ac9b803b18bc0f08751e55569e4d98cba44d850014ad33c3fa0e69e904ea12"
     },
     {
       "id": "nurburgring_sprintchicane",
@@ -3878,6 +3914,18 @@
       "sha256": "7b1b3096db0a510151668b4b5a0ad163bdbff299f167e88130f9d8a7da058fd3"
     },
     {
+      "id": "silverstone_2019_gp_reverse",
+      "config": "Reverse",
+      "lengthM": 5869.6,
+      "closed": true,
+      "points": 294,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/silverstone_2019_gp_reverse.json",
+      "sha256": "b3145d7772ce9e92ecf410900db32719c4a757a1cce17851e69610316ebb6f13"
+    },
+    {
       "id": "silverstone_2019_international",
       "config": null,
       "lengthM": 2963.3,
@@ -4236,6 +4284,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/spielberg_gp.json",
       "sha256": "6cbf79862419c9b7214d3208c04b31dce031861ccf336c7663b1b3d34f5e4da4"
+    },
+    {
+      "id": "spielberg_gp_reverse",
+      "config": "Reverse",
+      "lengthM": 4320.3,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "checked",
+      "source": "SIMRacingApps",
+      "file": "layouts/spielberg_gp_reverse.json",
+      "sha256": "88a2065fffc15c860faa5891f3686ce2ff77fdacc72d4d78585e81f1812d8628"
     },
     {
       "id": "spielberg_national",
@@ -5100,6 +5160,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/zandvoort_2023_gp.json",
       "sha256": "39dec0f9c34127f923d49c0e23aef49eacd7a6665dcf329d4d3d5d61da6e7d59"
+    },
+    {
+      "id": "zandvoort_2023_gp_reverse",
+      "config": "Reverse",
+      "lengthM": 4245,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/zandvoort_2023_gp_reverse.json",
+      "sha256": "90fb9de320f2283c3d1cefdd6c0a2d369ec14d38352ceb29229645037932eddf"
     },
     {
       "id": "zandvoort_2023_gpchicane",
