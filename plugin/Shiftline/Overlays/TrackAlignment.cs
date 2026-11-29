@@ -40,9 +40,20 @@ namespace Shiftline.Plugin
     {
         private const int Samples = 200;
         private const double MaxFit = 0.06;             // a worse fit means: SimHub's map is another layout
+        private const double OpenGap = 0.05;            // start and end of SimHub's line further apart than this part of its length: not a circuit
         private static readonly TimeSpan Recheck = TimeSpan.FromSeconds(15);
         private static readonly object Gate = new object();
         private static readonly Dictionary<string, Entry> Entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, OpenEntry> OpenEntries = new Dictionary<string, OpenEntry>(StringComparer.Ordinal);
+
+        private sealed class OpenEntry
+        {
+            public volatile bool Open;
+            public string File = string.Empty;
+            public DateTime FileTime;
+            public DateTime Checked;
+            public bool Busy;
+        }
 
         private sealed class Entry
         {
@@ -90,6 +101,102 @@ namespace Shiftline.Plugin
             double length = snapshot.TrackLengthM;
             Task.Run(() => Work(entry, game, code, length, layout));
             return entry.Result;
+        }
+
+        /// <summary>
+        /// True when SimHub's map of the running track does not come back to its start (a rally stage, point to point): the Track Map
+        /// then draws a line, not a ring. False for a circuit and while there is no map yet. Worked out in the background.
+        /// </summary>
+        public static bool IsOpenTrack(StandingsSnapshot snapshot)
+        {
+            if (snapshot == null || !snapshot.HasData || snapshot.IsSample)
+            {
+                return false;
+            }
+
+            string game = snapshot.Game ?? string.Empty;
+            string code = SimHubCode(snapshot);
+            if (game.Length == 0 || code.Length == 0)
+            {
+                return false;
+            }
+
+            string key = game + "/" + code;
+            OpenEntry entry;
+            lock (Gate)
+            {
+                if (!OpenEntries.TryGetValue(key, out entry))
+                {
+                    entry = new OpenEntry();
+                    OpenEntries[key] = entry;
+                }
+
+                if (entry.Busy || DateTime.UtcNow - entry.Checked < Recheck)
+                {
+                    return entry.Open;
+                }
+
+                entry.Busy = true;
+                entry.Checked = DateTime.UtcNow;
+            }
+
+            double length = snapshot.TrackLengthM;
+            Task.Run(() => OpenWork(entry, game, code, length));
+            return entry.Open;
+        }
+
+        private static void OpenWork(OpenEntry entry, string game, string code, double length)
+        {
+            try
+            {
+                string source;
+                string file = FindMap(game, code, length, out source);
+                if (file == null)
+                {
+                    entry.Open = false;
+                    return;
+                }
+
+                DateTime time = System.IO.File.GetLastWriteTimeUtc(file);
+                if (file == entry.File && time == entry.FileTime)
+                {
+                    return;     // the same map as before
+                }
+
+                entry.Open = MapIsOpen(ReadMap(file));
+                entry.File = file;
+                entry.FileTime = time;
+            }
+            catch (Exception ex)
+            {
+                entry.Open = false;
+                PluginLog.Info("Track Map: SimHub map for " + code + " could not be read: " + ex.Message);
+            }
+            finally
+            {
+                entry.Busy = false;
+            }
+        }
+
+        /// <summary>The line's first and last point lie further apart than OpenGap of its length.</summary>
+        private static bool MapIsOpen(List<double[]> map)
+        {
+            if (map.Count < 50)
+            {
+                return false;
+            }
+
+            map.Sort((a, b) => a[0].CompareTo(b[0]));
+            double along = 0;
+            for (int i = 1; i < map.Count; i++)
+            {
+                along += Math.Sqrt(Math.Pow(map[i][1] - map[i - 1][1], 2) + Math.Pow(map[i][2] - map[i - 1][2], 2));
+            }
+
+            double[] first = map[0];
+            double[] last = map[map.Count - 1];
+            double gap = Math.Sqrt(Math.Pow(first[1] - last[1], 2) + Math.Pow(first[2] - last[2], 2));
+            return along > 0 && gap > OpenGap * along;
         }
 
         /// <summary>The name SimHub gives the track's map file: the Track code, for iRacing "&lt;track&gt;-&lt;config&gt;".</summary>

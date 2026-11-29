@@ -87,7 +87,7 @@ namespace Shiftline.Plugin
             System.Threading.Interlocked.Add(ref _workTicks, Stopwatch.GetTimestamp() - started);
         }
 
-        internal static TrackMapLook LookOf(TrackMapOptions options, TrackLayout layout)
+        internal static TrackMapLook LookOf(TrackMapOptions options, TrackLayout layout, bool open = false)
         {
             TrackMapLook look = new TrackMapLook
             {
@@ -114,7 +114,14 @@ namespace Shiftline.Plugin
             look.StripWidth = look.PlayerRadius * 2 + 8;
 
             // with track shapes on, a track without a shape gets a ring of the track size (it takes the same place as a map)
-            look.Ring = options.Ring || look.ShapesOn;
+            // an open track without a shape (a rally stage: SimHub's map does not come back to its start) gets a line of the track size
+            bool openLine = open && look.ShapesOn;
+            look.Ring = !openLine && (options.Ring || look.ShapesOn);
+            if (openLine)
+            {
+                look.Length = look.TrackSize;
+            }
+
             look.AlongPad = EdgeMargin + look.Reach;
             look.CrossCentre = EdgeMargin + look.Reach;
             if (look.Ring)

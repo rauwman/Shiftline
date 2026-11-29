@@ -177,6 +177,7 @@ namespace Shiftline.Plugin
         private const double UnixEpochSeconds = 62135596800;    // DateTime ticks start at year 1, the page's clock at 1970
         private TrackMapOptions _options;
         private TrackLayout _layout;
+        private bool _open;             // no shape and SimHub's map does not come back to its start: a line instead of a ring
         private TrackMapLook _look;
         private IHtmlSurface _window;
         private string _layoutJson;
@@ -260,7 +261,7 @@ namespace Shiftline.Plugin
         public void ApplyOptions(TrackMapOptions options)
         {
             _options = options;
-            _look = TrackMapModel.LookOf(options, _layout);
+            _look = TrackMapModel.LookOf(options, _layout, _open);
             _layoutJson = TrackMapHtml.HtmlLayoutJson(options, _look);
             Post(_layoutJson);
             SendCars();
@@ -290,9 +291,11 @@ namespace Shiftline.Plugin
 
             _snapshot = next;
             TrackLayout layout = _look.ShapesOn ? TrackMapTracks.For(_snapshot).Layout : null;
-            if (!ReferenceEquals(layout, _layout))
+            bool open = layout == null && _look.ShapesOn && TrackAlignment.IsOpenTrack(_snapshot);
+            if (!ReferenceEquals(layout, _layout) || open != _open)
             {
                 _layout = layout;
+                _open = open;
                 Size before = _look.DesignSize;
                 ApplyOptions(_options);
                 if (before != _look.DesignSize && DesignSizeChanged != null)
