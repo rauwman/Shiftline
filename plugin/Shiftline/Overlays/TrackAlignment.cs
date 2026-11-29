@@ -21,7 +21,8 @@ namespace Shiftline.Plugin
         public string State = "none";       // looking, none (no SimHub map), found, no fit
         public string Source = string.Empty; // own record, cloud
         public string File = string.Empty;
-        public double Offset;               // add to the game's LapDistPct to get ours
+        public double Offset;               // add to the game's LapDistPct to get ours (when Reverse: ours = Offset - the game's)
+        public bool Reverse;                // the game drives our layout the other way round (a reverse variant of the track)
         public double Fit = double.NaN;     // remaining difference of the shapes, as a part of the track's size
 
         public bool Usable
@@ -40,6 +41,7 @@ namespace Shiftline.Plugin
     {
         private const int Samples = 200;
         private const double MaxFit = 0.06;             // a worse fit means: SimHub's map is another layout
+        private const double ReverseGain = 0.8;         // the reversed direction must fit this much better than the normal one
         private const double OpenGap = 0.05;            // start and end of SimHub's line further apart than this part of its length: not a circuit
         private static readonly TimeSpan Recheck = TimeSpan.FromSeconds(15);
         private static readonly object Gate = new object();
@@ -363,35 +365,52 @@ namespace Shiftline.Plugin
                 game[k] = Interpolate(map, k / (double)Samples);
             }
 
-            double bestFit = double.MaxValue;
-            double bestShift = 0;
-            for (double shift = -0.2; shift <= 0.2; shift += 0.0025)
-            {
-                double fit = Fit(game, layout, shift);
-                if (fit < bestFit)
-                {
-                    bestFit = fit;
-                    bestShift = shift;
-                }
-            }
-
-            double coarse = bestShift;
-            for (double shift = coarse - 0.003; shift <= coarse + 0.003; shift += 0.0002)
-            {
-                double fit = Fit(game, layout, shift);
-                if (fit < bestFit)
-                {
-                    bestFit = fit;
-                    bestShift = shift;
-                }
-            }
+            // the game may drive the layout the other way round (reverse variants of a track): try both directions
+            double shiftForward;
+            double forward = Search(game, layout, 1, out shiftForward);
+            double shiftBackward;
+            double backward = Search(game, layout, -1, out shiftBackward);
+            bool reverse = backward <= MaxFit && backward < forward * ReverseGain;
+            double bestFit = reverse ? backward : forward;
+            double bestShift = reverse ? shiftBackward : shiftForward;
 
             return new TrackAlignmentResult
             {
                 State = bestFit <= MaxFit ? "found" : "no fit",
                 Offset = bestFit <= MaxFit ? bestShift : 0,
+                Reverse = bestFit <= MaxFit && reverse,
                 Fit = bestFit
             };
+        }
+
+        /// <summary>The best shift of the start for one direction (sign 1: as drawn, -1: reversed) and the fit it gives.</summary>
+        private static double Search(Vector[] game, TrackLayout layout, int sign, out double shift)
+        {
+            double bestFit = double.MaxValue;
+            double bestShift = 0;
+            for (double s = -0.2; s <= 0.2; s += 0.0025)
+            {
+                double fit = Fit(game, layout, s, sign);
+                if (fit < bestFit)
+                {
+                    bestFit = fit;
+                    bestShift = s;
+                }
+            }
+
+            double coarse = bestShift;
+            for (double s = coarse - 0.003; s <= coarse + 0.003; s += 0.0002)
+            {
+                double fit = Fit(game, layout, s, sign);
+                if (fit < bestFit)
+                {
+                    bestFit = fit;
+                    bestShift = s;
+                }
+            }
+
+            shift = bestShift;
+            return bestFit;
         }
 
         private static Vector Interpolate(List<double[]> map, double p)
@@ -415,7 +434,7 @@ namespace Shiftline.Plugin
         }
 
         /// <summary>Remaining distance after the best similarity transform (turn, scale, mirror), relative to our shape's size.</summary>
-        private static double Fit(Vector[] game, TrackLayout layout, double shift)
+        private static double Fit(Vector[] game, TrackLayout layout, double shift, int sign)
         {
             int n = game.Length;
             Vector[] ours = new Vector[n];
@@ -423,7 +442,7 @@ namespace Shiftline.Plugin
             Vector meanOurs = new Vector();
             for (int k = 0; k < n; k++)
             {
-                ours[k] = (Vector)LayoutAt(layout, k / (double)n + shift);
+                ours[k] = (Vector)LayoutAt(layout, sign * (k / (double)n) + shift);
                 meanGame += game[k];
                 meanOurs += ours[k];
             }

@@ -129,7 +129,7 @@ namespace Shiftline.Plugin
         }
 
         /// <summary>The cars for the page (with the update rate): what each shows, not where it is.</summary>
-        internal static string HtmlCarsJson(TrackMapOptions options, StandingsSnapshot snapshot, double startOffset, int talking)
+        internal static string HtmlCarsJson(TrackMapOptions options, StandingsSnapshot snapshot, double startOffset, int talking, bool reverse = false)
         {
             StandingsRow player;
             bool hasPlayer;
@@ -160,6 +160,7 @@ namespace Shiftline.Plugin
                 { "cars", cars },
                 { "player", hasPlayer ? player.CarIdx : -1 },
                 { "offset", startOffset },
+                { "reverse", reverse },
                 { "talking", talking },
                 { "sample", snapshot.IsSample },
             }.ToString(Formatting.None);
@@ -187,6 +188,7 @@ namespace Shiftline.Plugin
         private long _feedSequence = -1;
         private DateTime _feedSeen = DateTime.MinValue;
         private double _startOffset;
+        private bool _startReverse;     // the game drives the layout the other way round
         private int _talking = -1;
 
         public TrackMapHtmlView()
@@ -306,6 +308,7 @@ namespace Shiftline.Plugin
 
             TrackAlignmentResult alignment = _look.Shape != null ? TrackAlignment.For(_snapshot, _layout) : TrackAlignmentResult.None;
             _startOffset = alignment.Usable ? alignment.Offset : 0;
+            _startReverse = alignment.Usable && alignment.Reverse;
             SendCars();
 
             // without the fast feed (or for the invented cars) the places come from the standings
@@ -373,7 +376,7 @@ namespace Shiftline.Plugin
                 return;
             }
 
-            _carsJson = TrackMapHtml.HtmlCarsJson(_options, _snapshot, _startOffset, _talking);
+            _carsJson = TrackMapHtml.HtmlCarsJson(_options, _snapshot, _startOffset, _talking, _startReverse);
             Post(_carsJson);
         }
 

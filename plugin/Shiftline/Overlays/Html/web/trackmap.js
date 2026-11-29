@@ -27,6 +27,7 @@
     let cars = [];
     let player = -1;
     let offset = 0;
+    let reverse = false;              // the game drives the layout the other way round: our place = offset - the game's
     let talking = -1;
     let sample = true;
     let frames = 0;                   // drawn with live data, for the data check of the settings page
@@ -70,6 +71,7 @@
         cars = m.cars;
         player = m.player;
         offset = m.offset || 0;
+        reverse = !!m.reverse;
         talking = m.talking;
         sample = m.sample;
     });
@@ -367,7 +369,7 @@
             const pct = shown(car, now);
             let at;
             if (L.mode === 'shape') {
-                const onShape = wrap(pct + offset);
+                const onShape = wrap(reverse ? offset - pct : pct + offset);
                 at = (car.inPit && pitAt(onShape)) || shapeAt(onShape);
             } else if (L.mode === 'ring') {
                 at = ringPoint(ringAngle(pct, playerPct, centred), L.ringR);
