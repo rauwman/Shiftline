@@ -257,27 +257,109 @@ namespace Shiftline.Plugin
         {
             bool shapes = TrackMapOptions.Load().TrackShapes;
             TrackSourceText.Visibility = shapes ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
-            string text = string.Empty;
+            PreviewTrackText.Inlines.Clear();
+            PreviewTrackText.ToolTip = null;
             if (shapes)
             {
+                BuildSourceLine();
                 TrackLayout layout = _preview == null ? null : _preview.Layout;
                 if (!TrackLibrary.IsReady)
                 {
-                    text = "Loading the track shapes ...";
+                    PreviewTrackText.Inlines.Add(new System.Windows.Documents.Run("Loading the track shapes ..."));
                 }
                 else if (layout != null)
                 {
                     TrackSource source = TrackLibrary.SourceOf(layout);
-                    text = "Preview track: " + layout.Title + (source == null ? string.Empty : " (" + source.DisplayName + ")") + ".";
+                    PreviewTrackText.Inlines.Add(new System.Windows.Documents.Run("Preview track: " + layout.Title));
+                    if (layout.HasCredit)
+                    {
+                        // a line traced from somebody else's drawing: the licence is a link to the Licences tile, the rest is in the tooltip
+                        string id = layout.Id;
+                        PreviewTrackText.Inlines.Add(new System.Windows.Documents.Run(" ("));
+                        PreviewTrackText.Inlines.Add(LicencesLink(layout.CreditLicense, id));
+                        PreviewTrackText.Inlines.Add(new System.Windows.Documents.Run((layout.CreditAuthor.Length > 0 ? ", " + layout.CreditAuthor : string.Empty) + ")"));
+                        PreviewTrackText.ToolTip = (layout.CreditTitle.Length > 0 ? layout.CreditTitle : layout.Title)
+                            + "\nThe line was traced from this drawing and adapted. Click the licence to see all credits.";
+                    }
+                    else if (source != null)
+                    {
+                        PreviewTrackText.Inlines.Add(new System.Windows.Documents.Run(" (" + source.DisplayName + ")"));
+                    }
+
+                    PreviewTrackText.Inlines.Add(new System.Windows.Documents.Run("."));
                 }
                 else
                 {
-                    text = TrackLibrary.Problem ?? "No track shape to show.";
+                    PreviewTrackText.Inlines.Add(new System.Windows.Documents.Run(TrackLibrary.Problem ?? "No track shape to show."));
                 }
             }
 
-            PreviewTrackText.Text = text;
-            PreviewTrackText.Visibility = text.Length == 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+            PreviewTrackText.Visibility = PreviewTrackText.Inlines.Count == 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+        }
+
+        /// <summary>
+        /// The short credit line of the track shapes: OpenStreetMap, SIMRacingApps and, when layouts are traced from drawings by
+        /// others, those. Every licence name leads to the Licences tile on the Home page.
+        /// </summary>
+        private void BuildSourceLine()
+        {
+            TrackSourceText.Inlines.Clear();
+            TrackLayout[] credited = TrackLibrary.Layouts.Where(l => l.HasCredit).ToArray();
+            TrackSourceText.Inlines.Add(new System.Windows.Documents.Run("Track shapes: "));
+            System.Windows.Documents.Hyperlink osm = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("\u00A9 OpenStreetMap contributors"))
+            {
+                NavigateUri = new Uri("https://www.openstreetmap.org/copyright")
+            };
+            osm.RequestNavigate += Link_RequestNavigate;
+            TrackSourceText.Inlines.Add(osm);
+            TrackSourceText.Inlines.Add(new System.Windows.Documents.Run(" ("));
+            TrackSourceText.Inlines.Add(LicencesLink("ODbL", null));
+            TrackSourceText.Inlines.Add(new System.Windows.Documents.Run("), SIMRacingApps ("));
+            TrackSourceText.Inlines.Add(LicencesLink("Apache-2.0", null));
+            TrackSourceText.Inlines.Add(new System.Windows.Documents.Run(")"));
+            if (credited.Length > 0)
+            {
+                bool commons = credited.All(l => l.CreditUrl.IndexOf("wikimedia.org", StringComparison.OrdinalIgnoreCase) >= 0);
+                string[] names = credited.Select(l => l.CreditLicense).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray();
+                TrackSourceText.Inlines.Add(new System.Windows.Documents.Run(", " + (commons ? "Wikimedia Commons" : "drawings by others") + " ("));
+                for (int i = 0; i < names.Length; i++)
+                {
+                    if (i > 0)
+                    {
+                        TrackSourceText.Inlines.Add(new System.Windows.Documents.Run(", "));
+                    }
+
+                    TrackSourceText.Inlines.Add(LicencesLink(names[i], null));
+                }
+
+                TrackSourceText.Inlines.Add(new System.Windows.Documents.Run(")"));
+            }
+
+            TrackSourceText.Inlines.Add(new System.Windows.Documents.Run(" \u00B7 "));
+            TrackSourceText.Inlines.Add(LicencesLink("Licences", null));
+        }
+
+        /// <summary>A link that opens the Licences tile on the Home page (at the entry of one track when an id is given).</summary>
+        private System.Windows.Documents.Hyperlink LicencesLink(string text, string layoutId)
+        {
+            System.Windows.Documents.Hyperlink link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(text));
+            link.Click += (sender, args) => OpenLicences(layoutId);
+            return link;
+        }
+
+        private void OpenLicences(string layoutId)
+        {
+            System.Windows.DependencyObject node = this;
+            while (node != null && !(node is SettingsControl))
+            {
+                node = System.Windows.Media.VisualTreeHelper.GetParent(node);
+            }
+
+            SettingsControl settings = node as SettingsControl;
+            if (settings != null)
+            {
+                settings.OpenLicences(layoutId);
+            }
         }
 
         private void RecordPosition_Click(object sender, System.Windows.RoutedEventArgs e)

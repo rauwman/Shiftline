@@ -103,5 +103,6 @@
                     </StackPanel>
                 </Border>
         </WrapPanel>
+        <local:LicencesCard x:Name="LicencesTile" />
     </StackPanel>
 </UserControl>

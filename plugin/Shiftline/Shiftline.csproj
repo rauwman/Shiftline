@@ -109,6 +109,7 @@
     </Compile>
     <Compile Include="IconFactory.cs" />
     <Compile Include="IconTitle.cs" />
+    <Compile Include="LicencesCard.cs" />
     <Compile Include="LedPreview.cs" />
     <Compile Include="LedPage.xaml.cs">
       <DependentUpon>LedPage.xaml</DependentUpon>

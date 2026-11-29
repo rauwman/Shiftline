@@ -41,6 +41,17 @@ namespace Shiftline.Plugin
         public string[] IRacingNames = new string[0];
         public string[] TrackCodes = new string[0];
 
+        // credit of a layout that was traced from somebody else's drawing (provenance of an imported layer), empty otherwise
+        public string CreditAuthor = string.Empty;
+        public string CreditTitle = string.Empty;
+        public string CreditUrl = string.Empty;
+        public string CreditLicense = string.Empty;
+
+        public bool HasCredit
+        {
+            get { return CreditLicense.Length > 0; }
+        }
+
         public string Title
         {
             get
@@ -70,6 +81,16 @@ namespace Shiftline.Plugin
                 PresentRotation = (double?)json["presentRotation"],
                 Points = ReadPoints(json["points"] as JArray)
             };
+
+            JObject provenance = json["provenance"] as JObject;
+            JObject basis = provenance == null ? null : provenance.SelectToken("correction.basis") as JObject;
+            if (basis != null && string.Equals((string)basis["kind"], "import", StringComparison.OrdinalIgnoreCase))
+            {
+                layout.CreditAuthor = ((string)basis["source"] ?? string.Empty).Trim();
+                layout.CreditTitle = ((string)basis["name"] ?? string.Empty).Trim();
+                layout.CreditUrl = ((string)basis["url"] ?? string.Empty).Trim();
+                layout.CreditLicense = ((string)provenance["license"] ?? (string)basis["licenseName"] ?? string.Empty).Trim();
+            }
 
             JObject match = json["match"] as JObject;
             if (match != null)

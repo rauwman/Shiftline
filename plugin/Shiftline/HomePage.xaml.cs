@@ -158,6 +158,12 @@ namespace Shiftline.Plugin
             UpdateService.AutoCheck = AutoCheckToggle.IsChecked == true;
         }
 
+        /// <summary>Scrolls to the Licences tile (or to the entry of one track in it); the Track Map page links here.</summary>
+        internal void ShowLicences(string layoutId)
+        {
+            LicencesTile.Reveal(layoutId);
+        }
+
         private static void OpenUrl(string url)
         {
             try

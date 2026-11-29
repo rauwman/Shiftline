@@ -250,6 +250,17 @@ namespace Shiftline.Plugin
             ShowPage((string)button.Tag);
         }
 
+        /// <summary>Opens the Home page scrolled to the Licences tile, or to the entry of one track in it.</summary>
+        internal void OpenLicences(string layoutId)
+        {
+            Navigate("Home", null);
+            HomePage home = GetPage("Home") as HomePage;
+            if (home != null)
+            {
+                home.ShowLicences(layoutId);
+            }
+        }
+
         /// <summary>Opens a page and, for the LED page, one of its tabs.</summary>
         public void Navigate(string page, string tab)
         {
