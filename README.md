@@ -123,4 +123,4 @@ The overlays include the fonts Inter and Saira SemiCondensed under the SIL Open 
 
 The country flags are from the [flag-icons](https://github.com/lipis/flag-icons) project (MIT licence), see `plugin/Shiftline/Assets/Flags/LICENSE-flag-icons.txt`.
 
-The track shapes in `data/tracks` come from [SIMRacingApps](https://github.com/SIMRacingApps/SIMRacingAppsServer) (Apache License 2.0) and from OpenStreetMap (© OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright)), see `data/tracks/LICENSES`.
+The track shapes in `data/tracks` come from [SIMRacingApps](https://github.com/SIMRacingApps/SIMRacingAppsServer) (Apache License 2.0), from OpenStreetMap (© OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright)) and, for a few tracks, from freely licensed drawings, for example CC BY-SA 3.0 (author and changes are named in `data/tracks/LICENSES/CC-BY-SA`), see `data/tracks/LICENSES`.

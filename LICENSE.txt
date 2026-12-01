@@ -26,7 +26,10 @@ Third-party parts keep their own licences:
   Font License 1.1, see the OFL-*.txt files in that folder.
 - Track data (data/tracks): layouts from SIMRacingApps under the Apache License
   2.0, layouts from OpenStreetMap under the Open Database License (ODbL) 1.0,
-  see data/tracks/LICENSES.
+  layouts traced from freely licensed pictures under their own licences (for
+  example Creative Commons Attribution-ShareAlike 3.0, CC BY-SA 3.0; authors
+  and changes are named in data/tracks/LICENSES/CC-BY-SA), see
+  data/tracks/LICENSES.
 
 --------------------------------------------------------------------------------
 
