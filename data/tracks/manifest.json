@@ -782,6 +782,30 @@
       "sha256": "71c4904d63aea23a24753369c871e50f2de9a84fc279082980928f8632d5304a"
     },
     {
+      "id": "charlotte_2025_legendsrc2025",
+      "config": "Legends Road Course 2025",
+      "lengthM": 1841.4,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/charlotte_2025_legendsrc2025.json",
+      "sha256": "07d2a2a1ffa9b686a1e3bf9b2e7ac992db567642e9c15b9684ccc3bea5c11697"
+    },
+    {
+      "id": "charlotte_2025_legendsrcshort",
+      "config": "Infield Road Course",
+      "lengthM": 1252.4,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/charlotte_2025_legendsrcshort.json",
+      "sha256": "38fcf3988887bd1304e8a7aa0879de8029bf15a7324ee85ca5565de1fee9e6ae"
+    },
+    {
       "id": "charlotte_2025_rallycrosslong_nojoker",
       "config": "Dirt Road",
       "lengthM": 1366.5,
@@ -792,6 +816,42 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/charlotte_2025_rallycrosslong_nojoker.json",
       "sha256": "faaeb41f2aa687890f037a1e20eb3e784faac3bce8a3271aa45542276dbe511c"
+    },
+    {
+      "id": "charlotte_2025_roval2019",
+      "config": "Roval 2019",
+      "lengthM": 3673.3,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/charlotte_2025_roval2019.json",
+      "sha256": "d9f4c7fe8622c80016ddf105b22f731e436051005694c5a0d5cd5fece927eeb4"
+    },
+    {
+      "id": "charlotte_2025_roval2025",
+      "config": "Roval 2025",
+      "lengthM": 3693.7,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/charlotte_2025_roval2025.json",
+      "sha256": "2a2d665df5735c49db63a63eced7a16c057a00ffcf0dd6b8c7547062f6974d07"
+    },
+    {
+      "id": "charlotte_2025_rovalnochicanes",
+      "config": "Roval No Chicanes",
+      "lengthM": 3621.8,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/charlotte_2025_rovalnochicanes.json",
+      "sha256": "89a22c3384ca0d8bd664a74ade0f3a15021f0a221971bc654a52b5aa28009fae"
     },
     {
       "id": "charlotte_fullroadcourse",
@@ -936,6 +996,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/cota_gp.json",
       "sha256": "73906749d5d807ad69cc0d8d0225b0a35c9e59dd386522b128db878d110f9b51"
+    },
+    {
+      "id": "cota_nascarwest",
+      "config": "NASCAR West",
+      "lengthM": 3717.2,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/cota_nascarwest.json",
+      "sha256": "d4292e26bfe9767a1d3cb83b3308cdcf50cbc392a518b9585badf99d3f8c2f6e"
     },
     {
       "id": "cota_west",
@@ -1262,6 +1334,18 @@
       "sha256": "670ec4f4f1e6862e5e207315b27503ec5a6bffa24daa29a974d718130511d722"
     },
     {
+      "id": "hanoi",
+      "config": null,
+      "lengthM": 5604.6,
+      "closed": true,
+      "points": 281,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/hanoi.json",
+      "sha256": "68502a712b8c084e3597c9702624ef479039fe873cc3bf3cafa84d451f96fd9f"
+    },
+    {
       "id": "hickory",
       "config": null,
       "lengthM": 559.4,
@@ -1452,6 +1536,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/hungaroring.json",
       "sha256": "e85a48ce0e4fd32eecc3c4d1fd0ff9cef24477cd5f5c10e2b4f5b28c7ce62d42"
+    },
+    {
+      "id": "husets",
+      "config": null,
+      "lengthM": 544.1,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/husets.json",
+      "sha256": "bb9cc449771a05b30b6b4ae38cb74a360247fdeba8e8bfda2cd920d7f85d3265"
     },
     {
       "id": "imola_gp",
@@ -2376,6 +2472,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/lusail.json",
       "sha256": "6fe36e2b866c77f15085dec761f24907d901e56cf1a93d495c1e16de282802a9"
+    },
+    {
+      "id": "madrid",
+      "config": "Circuito del Jarama",
+      "lengthM": 3900.8,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/madrid.json",
+      "sha256": "c05d47ccc80ce55150103c9e9222037d483c92908e5b4d3a9499777cf5c201f1"
     },
     {
       "id": "magnycours_gp",
@@ -3506,6 +3614,18 @@
       "sha256": "38ff25dabaf03634691bf1610aac651194813808a894738d6ff169794a578f81"
     },
     {
+      "id": "paul_ricard",
+      "config": "Piste GP",
+      "lengthM": 5757.4,
+      "closed": true,
+      "points": 288,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/paul_ricard.json",
+      "sha256": "9b46528d6d29049dbbff9642b5f88c09e9cf563624ef95dfeb8407a68261a02a"
+    },
+    {
       "id": "pevely",
       "config": null,
       "lengthM": 445.6,
@@ -3842,6 +3962,18 @@
       "sha256": "9c78c3d1fb50da8f7e9d99b5206246be1c4a6382a48dae52b27dd4b53e3bab6d"
     },
     {
+      "id": "sakhir_short",
+      "config": "Bahrain Grand Prix",
+      "lengthM": 5410.1,
+      "closed": true,
+      "points": 271,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/sakhir_short.json",
+      "sha256": "dc7c36df8b731cb549379724392d0ab7ed71c2936a114b5d4ba4d3246ed567f3"
+    },
+    {
       "id": "sandown",
       "config": null,
       "lengthM": 3148.5,
@@ -3998,6 +4130,18 @@
       "sha256": "23c9ed460ae25d86acfdd3dbff61c9fa615e2a947e20dd5cc943f3ff411defae"
     },
     {
+      "id": "silverstone_short",
+      "config": "International",
+      "lengthM": 2974.6,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/silverstone_short.json",
+      "sha256": "8d139ea5302d9ab6a2f92652ac79807f24d7da8e32c68b02cbf260338309cbfa"
+    },
+    {
       "id": "silverstone_southern",
       "config": null,
       "lengthM": 3169.2,
@@ -4092,6 +4236,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/snetterton_300.json",
       "sha256": "705b5ba54b7e43081f2daf91e575f53b83bd3dde105218c462cf202ad8a248c7"
+    },
+    {
+      "id": "sochi",
+      "config": null,
+      "lengthM": 2309.3,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/sochi.json",
+      "sha256": "03e51e2986fbf1967a07458b4dd923556d618091cb15976b25ea366b51cf6f9f"
     },
     {
       "id": "sonoma_cup",
@@ -4454,6 +4610,18 @@
       "sha256": "8b72bc4e339add4ec047da944ef3db59a4470d86ebbf45646bee420f3ae35c17"
     },
     {
+      "id": "suzuka_short",
+      "config": null,
+      "lengthM": 2241.4,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/suzuka_short.json",
+      "sha256": "1e2263fd0997c6aa24bd289edcb5eefae0f393af0a392eac77d295774d905942"
+    },
+    {
       "id": "suzuka_west",
       "config": null,
       "lengthM": 3471.2,
@@ -4584,6 +4752,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/texas_roadcourse.json",
       "sha256": "df1e69eb3e5fb39090fbafe2bd89a22e14d4254aa29303d8965e0cbfb5006003"
+    },
+    {
+      "id": "texas_short",
+      "config": "COTA",
+      "lengthM": 3980.1,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/texas_short.json",
+      "sha256": "6c5a70c6a2d25842cb2eac98b9f7842f303806cd6648c497b15ade44e1c06895"
     },
     {
       "id": "thompson",
