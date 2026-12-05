@@ -161,7 +161,17 @@ namespace Shiftline.Plugin
         /// <summary>Scrolls to the Licences tile (or to the entry of one track in it); the Track Map page links here.</summary>
         internal void ShowLicences(string layoutId)
         {
-            LicencesTile.Reveal(layoutId);
+            // found by type: a named element of a plugin type makes the generated code write "Shiftline.Plugin.X", where the
+            // class Shiftline hides the namespace (compile error CS0426)
+            foreach (UIElement child in HomeRoot.Children)
+            {
+                LicencesCard card = child as LicencesCard;
+                if (card != null)
+                {
+                    card.Reveal(layoutId);
+                    return;
+                }
+            }
         }
 
         private static void OpenUrl(string url)

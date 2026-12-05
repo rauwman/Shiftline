@@ -10,7 +10,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <StackPanel>
+    <StackPanel x:Name="HomeRoot">
         <Border Style="{StaticResource GlassCard}" Padding="26">
             <StackPanel>
                 <Image Source="/Shiftline.Plugin;component/Assets/logo.png" Height="38" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" />
@@ -103,6 +103,6 @@
                     </StackPanel>
                 </Border>
         </WrapPanel>
-        <local:LicencesCard x:Name="LicencesTile" />
+        <local:LicencesCard />
     </StackPanel>
 </UserControl>
