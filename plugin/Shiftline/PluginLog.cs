@@ -39,12 +39,37 @@ namespace Shiftline.Plugin
             }
         }
 
+        private static readonly System.Collections.Generic.Queue<string> Waiting = new System.Collections.Generic.Queue<string>();
+        private static bool _adding;
+
+        /// <summary>
+        /// A line that arrives while the list is still taking in the previous one (the browser reports back in the middle of it) waits
+        /// and is added afterwards: a change inside a change leaves the System log list out of step with its items, and it then throws
+        /// at every layout.
+        /// </summary>
         private static void Add(string line)
         {
-            Entries.Add(line);
-            while (Entries.Count > MaxEntries)
+            Waiting.Enqueue(line);
+            if (_adding)
             {
-                Entries.RemoveAt(0);
+                return;
+            }
+
+            _adding = true;
+            try
+            {
+                while (Waiting.Count > 0)
+                {
+                    Entries.Add(Waiting.Dequeue());
+                    while (Entries.Count > MaxEntries)
+                    {
+                        Entries.RemoveAt(0);
+                    }
+                }
+            }
+            finally
+            {
+                _adding = false;
             }
         }
     }
