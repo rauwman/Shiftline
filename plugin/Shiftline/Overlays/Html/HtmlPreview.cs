@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
 namespace Shiftline.Plugin
@@ -28,20 +29,28 @@ namespace Shiftline.Plugin
         private const string StartPage = "preview.html?preview=1";     // every overlay page in one (see web/preview.html)
         private static HtmlPreview _shared;
         private static Decorator _parking;
-        private readonly WebView2CompositionControl _view;
+        private WebView2CompositionControl _view;
         private bool _started;
+        private bool _recovering;
+        private int _recoveries;
 
         private HtmlPreview()
         {
-            _view = new WebView2CompositionControl { DefaultBackgroundColor = System.Drawing.Color.Transparent };
+            _view = CreateView();
             Child = _view;
 
             // The control shows the page as a bitmap. Smooth scaling blurs it as soon as it sits half a pixel off the
             // screen grid, so keep it on whole pixels and draw the bitmap 1:1.
             UseLayoutRounding = true;
             SnapsToDevicePixels = true;
-            System.Windows.Media.RenderOptions.SetBitmapScalingMode(_view, System.Windows.Media.BitmapScalingMode.NearestNeighbor);
             Loaded += (sender, args) => Start();
+        }
+
+        private static WebView2CompositionControl CreateView()
+        {
+            WebView2CompositionControl view = new WebView2CompositionControl { DefaultBackgroundColor = System.Drawing.Color.Transparent };
+            System.Windows.Media.RenderOptions.SetBitmapScalingMode(view, System.Windows.Media.BitmapScalingMode.NearestNeighbor);
+            return view;
         }
 
         public event Action PageReady;
@@ -109,19 +118,71 @@ namespace Shiftline.Plugin
 
         public void Post(string json)
         {
-            if (_view.CoreWebView2 == null)
-            {
-                return;
-            }
-
             try
             {
-                _view.CoreWebView2.PostWebMessageAsJson(json);
+                // reading CoreWebView2 throws as well once the browser process has crashed
+                CoreWebView2 core = _view.CoreWebView2;
+                if (core == null)
+                {
+                    return;
+                }
+
+                core.PostWebMessageAsJson(json);
+            }
+            catch (InvalidOperationException)
+            {
+                Recover();      // the browser process crashed
             }
             catch (Exception)
             {
                 // the browser is closing
             }
+        }
+
+        /// <summary>
+        /// The browser process of WebView2 has crashed (it did, shortly after rFactor 2 started): the control stays dead and throws on
+        /// every use. Build a new control and a new browser, then load the page again; the pages get PageReady and send their layout.
+        /// </summary>
+        private void Recover()
+        {
+            if (_recovering || _recoveries >= 5)
+            {
+                return;
+            }
+
+            _recovering = true;
+            _recoveries++;
+            IsReady = false;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    WebView2CompositionControl old = _view;
+                    HtmlHost.Reset();
+                    _view = CreateView();
+                    Child = _view;
+                    _started = false;
+                    try
+                    {
+                        old.Dispose();
+                    }
+                    catch (Exception)
+                    {
+                        // already dead
+                    }
+
+                    PluginLog.Info("HTML preview: the browser stopped, starting it again (" + _recoveries + ").");
+                    Start();
+                }
+                catch (Exception ex)
+                {
+                    PluginLog.Info("HTML preview: could not restart the browser: " + ex.Message);
+                }
+                finally
+                {
+                    _recovering = false;
+                }
+            }));
         }
 
         private async void Start()
@@ -142,7 +203,15 @@ namespace Shiftline.Plugin
                         handler(json);
                     }
                 });
-                _view.CoreWebView2.NavigationCompleted += (sender, args) =>
+                WebView2CompositionControl loaded = _view;
+                loaded.CoreWebView2.ProcessFailed += (sender, args) =>
+                {
+                    if (args.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited && ReferenceEquals(loaded, _view))
+                    {
+                        Recover();
+                    }
+                };
+                loaded.CoreWebView2.NavigationCompleted += (sender, args) =>
                 {
                     IsReady = true;
                     Action ready = PageReady;

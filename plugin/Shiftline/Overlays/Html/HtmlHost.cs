@@ -78,6 +78,26 @@ namespace Shiftline.Plugin
         private static CoreWebView2Controller _warm;
         private static bool _warming;
 
+        /// <summary>Forgets the browser after its process died, so the next view starts a new one.</summary>
+        public static void Reset()
+        {
+            _environment = null;
+            _ready = null;
+            CoreWebView2Controller warm = _warm;
+            _warm = null;
+            if (warm != null)
+            {
+                try
+                {
+                    warm.Close();
+                }
+                catch (Exception)
+                {
+                    // belongs to the dead browser
+                }
+            }
+        }
+
         /// <summary>
         /// Starts the browser in the background at SimHub start, so the first
         /// overlay or preview does not wait about a second for it. A hidden, empty browser view keeps the browser running.

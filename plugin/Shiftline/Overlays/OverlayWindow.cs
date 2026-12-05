@@ -641,7 +641,17 @@ namespace Shiftline.Plugin
 
         public bool IsPageReady
         {
-            get { return _browser.CoreWebView2 != null; }
+            get
+            {
+                try
+                {
+                    return _browser.CoreWebView2 != null;
+                }
+                catch (InvalidOperationException)
+                {
+                    return false;       // the browser process crashed
+                }
+            }
         }
 
         /// <summary>Sends JSON to the page (UI thread); ignored until the page runs.</summary>
