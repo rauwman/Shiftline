@@ -78,9 +78,27 @@ namespace Shiftline.Plugin
         private static CoreWebView2Controller _warm;
         private static bool _warming;
 
-        /// <summary>Forgets the browser after its process died, so the next view starts a new one.</summary>
-        public static void Reset()
+        private static int _generation;
+
+        /// <summary>Counts the browsers started so far; a view remembers it, so only the first view that sees a crash resets.</summary>
+        public static int Generation
         {
+            get { return _generation; }
+        }
+
+        /// <summary>
+        /// Forgets the browser after its process died, so the next view starts a new one. <paramref name="seen"/> is the
+        /// <see cref="Generation"/> the view was started in: when another view has reset since, nothing happens (it already
+        /// runs in the new browser).
+        /// </summary>
+        public static void Reset(int seen)
+        {
+            if (seen != _generation)
+            {
+                return;
+            }
+
+            _generation++;
             _environment = null;
             _ready = null;
             CoreWebView2Controller warm = _warm;

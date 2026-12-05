@@ -33,6 +33,7 @@ namespace Shiftline.Plugin
         private bool _started;
         private bool _recovering;
         private int _recoveries;
+        private int _generation;
 
         private HtmlPreview()
         {
@@ -158,7 +159,7 @@ namespace Shiftline.Plugin
                 try
                 {
                     WebView2CompositionControl old = _view;
-                    HtmlHost.Reset();
+                    HtmlHost.Reset(_generation);
                     _view = CreateView();
                     Child = _view;
                     _started = false;
@@ -193,8 +194,14 @@ namespace Shiftline.Plugin
             }
 
             _started = true;
+            _generation = HtmlHost.Generation;
             try
             {
+                if (_recoveries > 0)
+                {
+                    PluginLog.Info("HTML preview: loading the page in the new browser ...");
+                }
+
                 await HtmlHost.Load(_view, StartPage, json =>
                 {
                     Action<string> handler = PageMessage;
@@ -204,6 +211,11 @@ namespace Shiftline.Plugin
                     }
                 });
                 WebView2CompositionControl loaded = _view;
+                if (_recoveries > 0)
+                {
+                    PluginLog.Info("HTML preview: the new browser is running.");
+                }
+
                 loaded.CoreWebView2.ProcessFailed += (sender, args) =>
                 {
                     if (args.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited && ReferenceEquals(loaded, _view))
@@ -213,6 +225,11 @@ namespace Shiftline.Plugin
                 };
                 loaded.CoreWebView2.NavigationCompleted += (sender, args) =>
                 {
+                    if (_recoveries > 0)
+                    {
+                        PluginLog.Info("HTML preview: page loaded again (success: " + args.IsSuccess + ").");
+                    }
+
                     IsReady = true;
                     Action ready = PageReady;
                     if (ready != null)
@@ -224,7 +241,7 @@ namespace Shiftline.Plugin
             catch (Exception ex)
             {
                 _started = false;           // try again the next time it is shown
-                PluginLog.Info("HTML preview: " + ex.Message);
+                PluginLog.Info("HTML preview: " + ex.GetType().Name + ": " + ex.Message);
             }
         }
     }

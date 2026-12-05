@@ -49,7 +49,7 @@ namespace Shiftline.Plugin
         {
             _key = key;
             _page = page;
-            _browser = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Transparent };
+            _browser = CreateBrowser();
             _defaultSize = defaultSize;
 
             Title = "Shiftline " + title;
@@ -75,6 +75,7 @@ namespace Shiftline.Plugin
 
             Grid root = new Grid { Background = Brushes.Transparent };
             root.Children.Add(_browser);
+            _root = root;
             Content = root;
 
             // Edit mode: the page reports where the mouse was pressed (StartPress); a click selects the overlay (frame, align
@@ -626,7 +627,11 @@ namespace Shiftline.Plugin
         private const int VkAlt = 0x12;
 
         private readonly string _page;
-        private readonly WebView2 _browser;
+        private WebView2 _browser;
+        private Grid _root;
+        private bool _recovering;
+        private int _recoveries;
+        private int _generation;
         private bool _pressing;
         private string _pressPart;
 
@@ -649,7 +654,8 @@ namespace Shiftline.Plugin
                 }
                 catch (InvalidOperationException)
                 {
-                    return false;       // the browser process crashed
+                    Recover();          // the browser process crashed
+                    return false;
                 }
             }
         }
@@ -700,12 +706,73 @@ namespace Shiftline.Plugin
             Post(state.ToString(Newtonsoft.Json.Formatting.None));
         }
 
+        private static WebView2 CreateBrowser()
+        {
+            return new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Transparent };
+        }
+
+        /// <summary>
+        /// The browser process of WebView2 has crashed or was ended: the control stays dead and throws on every use. Build a new
+        /// control (and, for the first window that notices, a new browser) and load the page again; the page gets PageReady and sends
+        /// its layout again.
+        /// </summary>
+        private void Recover()
+        {
+            if (_recovering || _recoveries >= 5)
+            {
+                return;
+            }
+
+            _recovering = true;
+            _recoveries++;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    WebView2 old = _browser;
+                    HtmlHost.Reset(_generation);
+                    _browser = CreateBrowser();
+                    _root.Children.Remove(old);
+                    _root.Children.Insert(0, _browser);
+                    try
+                    {
+                        old.Dispose();
+                    }
+                    catch (Exception)
+                    {
+                        // already dead
+                    }
+
+                    PageStatus = "starting";
+                    PluginLog.Info(Title + ": the browser stopped, starting it again (" + _recoveries + ").");
+                    StartPage();
+                }
+                catch (Exception ex)
+                {
+                    PluginLog.Info(Title + ": could not restart the browser: " + ex.Message);
+                }
+                finally
+                {
+                    _recovering = false;
+                }
+            }));
+        }
+
         private async void StartPage()
         {
             try
             {
-                await HtmlHost.Load(_browser, _page, OnPageMessage);
-                _browser.CoreWebView2.NavigationCompleted += (sender, args) =>
+                _generation = HtmlHost.Generation;
+                WebView2 loaded = _browser;
+                await HtmlHost.Load(loaded, _page, OnPageMessage);
+                loaded.CoreWebView2.ProcessFailed += (sender, args) =>
+                {
+                    if (args.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited && ReferenceEquals(loaded, _browser))
+                    {
+                        Recover();
+                    }
+                };
+                loaded.CoreWebView2.NavigationCompleted += (sender, args) =>
                 {
                     SendFrameRate();
                     SendEditState();
