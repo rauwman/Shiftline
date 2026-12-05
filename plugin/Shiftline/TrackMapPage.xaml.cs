@@ -395,6 +395,19 @@ namespace Shiftline.Plugin
         /// </summary>
         private void ShowTrackCheck()
         {
+            try
+            {
+                ShowTrackCheckCore();
+            }
+            catch (Exception ex)
+            {
+                // never let the data check break the page (it runs while the page loads and once per second)
+                TrackCheckText.Text = "The data check failed: " + ex.GetType().Name + ": " + ex.Message;
+            }
+        }
+
+        private void ShowTrackCheckCore()
+        {
             RecordButton.Content = TrackPositionLog.IsRecording ? "Stop recording and save" : "Record my position (2 minutes)";
             if (Plugin == null || Plugin.PluginManager == null)
             {
@@ -544,7 +557,15 @@ namespace Shiftline.Plugin
             List<string> parts = new List<string>();
             foreach (object item in list)
             {
-                parts.Add(Convert.ToDouble(item, System.Globalization.CultureInfo.InvariantCulture).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+                try
+                {
+                    parts.Add(Convert.ToDouble(item, System.Globalization.CultureInfo.InvariantCulture).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+                }
+                catch (Exception)
+                {
+                    // some games deliver something else than plain numbers here
+                    parts.Add(item == null ? "?" : Convert.ToString(item, System.Globalization.CultureInfo.InvariantCulture));
+                }
             }
 
             return string.Join(", ", parts);
