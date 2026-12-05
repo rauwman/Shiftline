@@ -31,7 +31,7 @@ namespace Shiftline.Plugin
                 StartLiveState();
                 RefreshLists();
                 RefreshPriority(null);
-                LogList.ItemsSource = PluginLog.Entries;
+                LogList.ItemsSource = PluginLog.Entries.ToArray();
                 ScrollLogToEnd();
             };
             Unloaded += (sender, args) => StopLiveState();
@@ -42,7 +42,7 @@ namespace Shiftline.Plugin
                     Dispatcher.BeginInvoke(new Action(() => RefreshPriority(null)));
                 }
             };
-            ((INotifyCollectionChanged)PluginLog.Entries).CollectionChanged += (sender, args) => ScrollLogToEnd();
+            ((INotifyCollectionChanged)PluginLog.Entries).CollectionChanged += (sender, args) => RefreshLog();
         }
 
         public Shiftline Plugin { get; }
@@ -143,6 +143,29 @@ namespace Shiftline.Plugin
         {
             Data.ResetPriority();
             RefreshPriority(null);
+        }
+
+        private bool _logRefreshPending;
+
+        /// <summary>
+        /// Shows the plugin log as a copy that is set anew when it changes, once per pass of the dispatcher. The list used to follow
+        /// the live collection, and several lines in a row (a browser restart) put it out of step with its items: it then threw at
+        /// every layout.
+        /// </summary>
+        private void RefreshLog()
+        {
+            if (_logRefreshPending)
+            {
+                return;
+            }
+
+            _logRefreshPending = true;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _logRefreshPending = false;
+                LogList.ItemsSource = PluginLog.Entries.ToArray();
+                ScrollLogToEnd();
+            }), System.Windows.Threading.DispatcherPriority.Background);
         }
 
         private void ScrollLogToEnd()
