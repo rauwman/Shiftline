@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Shiftline overlay replay</title>
+    <!-- Developer tool, served by overlay-replay.js next to it. Lists the recorded gallery messages and plays one into its page. -->
+    <style>
+        body { margin: 0; display: flex; height: 100vh; font: 13px "Segoe UI", sans-serif; color: #e8ecf1; background: #0b0e13; }
+        nav { width: 230px; overflow: auto; padding: 10px; border-right: 1px solid #222a35; flex: none; }
+        nav a { display: block; padding: 3px 6px; color: #b8c2cf; text-decoration: none; border-radius: 3px; }
+        nav a.on, nav a:hover { background: #1d2530; color: #fff; }
+        nav .bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+        nav button { background: #1d2530; color: #e8ecf1; border: 1px solid #2c3745; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
+        nav button.on { border-color: #3fa9f5; }
+        main { flex: 1; overflow: auto; padding: 24px; }
+        main.dark { background: linear-gradient(45deg, #1a2029, #0b0e13); }
+        main.check { background: repeating-conic-gradient(#2a2f36 0 25%, #1c2026 0 50%) 0 0 / 16px 16px; }
+        #stage { transform-origin: 0 0; }
+        iframe { border: 0; display: block; background: transparent; }
+        #info { color: #8e98a6; margin-bottom: 12px; }
+        #empty { color: #8e98a6; max-width: 520px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="bar">
+            <button data-bg="dark">dark</button><button data-bg="check">checker</button>
+            <button data-zoom="1">1x</button><button data-zoom="2">2x</button>
+        </div>
+        <div id="names"></div>
+    </nav>
+    <main id="main">
+        <div id="info"></div>
+        <div id="stage"></div>
+    </main>
+    <script>
+        'use strict';
+        const q = new URLSearchParams(location.search);
+        const state = { name: q.get('name'), bg: q.get('bg') || 'dark', zoom: Number(q.get('zoom') || 1) };
+
+        function go(changes) {
+            Object.assign(state, changes);
+            const p = new URLSearchParams({ name: state.name || '', bg: state.bg, zoom: state.zoom });
+            history.replaceState(null, '', '?' + p);
+            show();
+        }
+
+        async function show() {
+            document.getElementById('main').className = state.bg;
+            document.querySelectorAll('[data-bg]').forEach((b) => b.classList.toggle('on', b.dataset.bg === state.bg));
+            document.querySelectorAll('[data-zoom]').forEach((b) => b.classList.toggle('on', Number(b.dataset.zoom) === state.zoom));
+            document.querySelectorAll('#names a').forEach((a) => a.classList.toggle('on', a.dataset.name === state.name));
+            const stage = document.getElementById('stage');
+            const info = document.getElementById('info');
+            stage.innerHTML = '';
+            if (!state.name) {
+                info.textContent = '';
+                return;
+            }
+            const file = await (await fetch('/messages/' + encodeURIComponent(state.name) + '.json', { cache: 'no-store' })).json();
+            info.textContent = state.name + ' - ' + file.page + ' - ' + file.width + ' x ' + file.height + ' - ' + file.messages.length + ' messages';
+            const frame = document.createElement('iframe');
+            frame.width = file.width;
+            frame.height = file.height;
+            frame.src = '/web/' + file.page + '?replay=' + encodeURIComponent(state.name);
+            stage.style.transform = 'scale(' + state.zoom + ')';
+            stage.appendChild(frame);
+        }
+
+        // the page reports when it has drawn (used by screenshots) and what it would send to C#
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.replayDone) {
+                document.body.dataset.done = e.data.replayDone;
+            }
+        });
+
+        document.querySelectorAll('[data-bg]').forEach((b) => b.onclick = () => go({ bg: b.dataset.bg }));
+        document.querySelectorAll('[data-zoom]').forEach((b) => b.onclick = () => go({ zoom: Number(b.dataset.zoom) }));
+
+        (async () => {
+            const data = await (await fetch('/list', { cache: 'no-store' })).json();
+            const names = document.getElementById('names');
+            if (data.names.length === 0) {
+                names.innerHTML = '<div id="empty">No recorded messages in ' + data.folder.replace(/[<&]/g, '') +
+                    '.<br>Export the gallery from a Debug build (overlay settings page) into <notes folder>\\screenshots (dev-export.ps1 does it); ' +
+                    'it writes the messages folder next to the pictures.</div>';
+            }
+            for (const n of data.names) {
+                const a = document.createElement('a');
+                a.href = '#';
+                a.textContent = n;
+                a.dataset.name = n;
+                a.onclick = (e) => { e.preventDefault(); go({ name: n }); };
+                names.appendChild(a);
+            }
+            show();
+        })();
+    </script>
+</body>
+</html>

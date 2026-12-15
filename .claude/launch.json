@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "overlay-replay",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["plugin/Shiftline/Dev/overlay-replay.js"],
+      "port": 8766
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Developer tools (pictures for the README and GitHub, Dev inbox, overlay replay). MSBuild imports this file by itself;
+  the Dev files are built in Debug only, never in a release.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <Compile Include="Dev\GalleryCard.xaml.cs">
+      <DependentUpon>GalleryCard.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Dev\GalleryExporter.cs" />
+    <Compile Include="Dev\GalleryRenderer.cs" />
+    <Compile Include="Dev\GalleryVariants.cs" />
+    <Compile Include="Dev\GalleryWindowShots.cs" />
+    <Compile Include="Dev\SettingsPage.Dev.cs" />
+    <Compile Include="Dev\DevInbox.cs" />
+    <Compile Include="Dev\Shiftline.Dev.cs" />
+    <Page Include="Dev\GalleryCard.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+</Project>

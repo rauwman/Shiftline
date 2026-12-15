@@ -8,14 +8,20 @@
   Items: start (session start summary), build (Debug build, errors only), check (gen.py, check.py, Node tests),
   release (version, notes check, test points, build, tag, GitHub release; with -DryRun it only shows the steps).
   tools\dev.cmd starts the menu with a double click.
-  Output of start/build/check goes to .dev\*.txt and the clipboard, the release summary to .dev\RELEASE.txt.
+  Output of start/build/check goes to the notes folder (*.txt) and the clipboard, the release summary to RELEASE.txt there.
+  The notes folder: $env:SHIFTLINE_NOTES, else ..\private\shiftline-dev next to the repository folder when it exists,
+  else .dev in the repository folder.
   Only the release item writes to Git (add, commit, tag, push, always after asking). The other items only read it.
 #>
 param([string]$Run = '', [switch]$DryRun)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$dev = Join-Path $root '.dev'
+$dev = $env:SHIFTLINE_NOTES
+if (-not $dev) {
+    $dev = Join-Path (Split-Path -Parent $root) 'private\shiftline-dev'
+    if (-not (Test-Path $dev)) { $dev = Join-Path $root '.dev' }
+}
 
 $script:out = New-Object System.Collections.Generic.List[string]
 function Out-Line([string]$text) { Write-Host $text; $script:out.Add($text) }
@@ -92,7 +98,7 @@ function Show-SessionStart {
     $script:out | Set-Content -Path $file -Encoding UTF8
     try { ($script:out -join "`r`n") | Set-Clipboard } catch { }
     Write-Host ''
-    Write-Host ('Saved to .dev\START.txt and copied to the clipboard.') -ForegroundColor Green
+    Write-Host ('Saved to ' + $file + ' and copied to the clipboard.') -ForegroundColor Green
 }
 
 function Save-Out([string]$name) {
@@ -100,7 +106,7 @@ function Save-Out([string]$name) {
     $script:out | Set-Content -Path $file -Encoding UTF8
     try { ($script:out -join "`r`n") | Set-Clipboard } catch { }
     Write-Host ''
-    Write-Host ('Saved to .dev\' + $name + ' and copied to the clipboard.') -ForegroundColor Green
+    Write-Host ('Saved to ' + $file + ' and copied to the clipboard.') -ForegroundColor Green
 }
 
 function Find-Python {
@@ -235,10 +241,10 @@ function Ask-Default([string]$prompt, [string]$default) {
 # --- release assistant ----------------------------------------------------------------------------------------------
 # Menu item 4 (item 5 = dry run, changes nothing). Steps:
 #   1 preflight (git state, checks)   2 version   3 notes file   4 test points   5 write version, commit, push
-#   6 build   7 try the installer   8 tag check   9 publish   10 summary in .dev\RELEASE.txt
+#   6 build   7 try the installer   8 tag check   9 publish   10 summary in RELEASE.txt (notes folder)
 # Every step that changes something asks first and any problem stops the run. Run it again to carry on: steps that are
 # already done (version written, commit pushed) are skipped.
-# .dev\TESTLIST.txt holds one test point per line: area | what | open or tested  (no "|" inside the text).
+# TESTLIST.txt in the notes folder holds one test point per line: area | what | open or tested  (no "|" inside the text).
 # Claude appends lines, the menu marks them as tested and drops them after a release.
 
 # Area of a changed file (first match wins); only a hint for what to look at.
@@ -436,7 +442,7 @@ function Invoke-Release {
             $failed = @($script:out | Where-Object { $_ -match 'FAILED|not found' })
             $script:out.Clear()
             $mine | ForEach-Object { $script:out.Add($_) }
-            if ($failed.Count -gt 0) { Out-Line 'checks FAILED (details in .dev\CHECK.txt)'; Stop-Release 'Fix the checks first.'; return }
+            if ($failed.Count -gt 0) { Out-Line 'checks FAILED (details in CHECK.txt, notes folder)'; Stop-Release 'Fix the checks first.'; return }
             Out-Line 'checks OK'
             $other = @(Get-ChangedFiles | Where-Object { $allowed -notcontains $_ })
             if ($other.Count -gt 0) {
@@ -470,7 +476,7 @@ function Invoke-Release {
         Write-Head '4 Test points'
         $open = @(Read-TestList | Where-Object { $_.Status -eq 'open' })
         $deferred = @()
-        if ($open.Count -eq 0) { Out-Line 'no open test points in .dev\TESTLIST.txt' }
+        if ($open.Count -eq 0) { Out-Line 'no open test points in TESTLIST.txt' }
         foreach ($t in $open) {
             Out-Line ('[' + $t.Area + '] ' + $t.What)
             if ($DryRun) { continue }
@@ -489,7 +495,7 @@ function Invoke-Release {
             $pre = ''
             if ($version.Contains('-')) { $pre = ' as pre-release' }
             Out-Line ('9 tag v' + $version + ', push the tag, gh release create' + $pre + ' with the notes and the 5 files')
-            Out-Line '10 write .dev\RELEASE.txt (summary, not tested, after-release checks)'
+            Out-Line '10 write RELEASE.txt (summary, not tested, after-release checks)'
             Write-Host ''
             Write-Host 'Dry run done. Nothing was changed.' -ForegroundColor Green
             return

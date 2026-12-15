@@ -20,7 +20,7 @@ namespace Shiftline.Plugin
     [PluginDescription("Settings for the Shiftline LED profile (RPM bar, brake bar, idle animation)")]
     [PluginAuthor("rauwman")]
     [PluginName("Shiftline")]
-    public class Shiftline : IPlugin, IDataPlugin, IWPFSettingsV2
+    public partial class Shiftline : IPlugin, IDataPlugin, IWPFSettingsV2
     {
         private const string SettingsKey = "GeneralSettings";
 
@@ -175,7 +175,11 @@ namespace Shiftline.Plugin
 
             string built = File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss");
             PluginLog.Info("started (DLL built " + built + "), " + Settings.Themes.Count + " colour themes, LED script " + Settings.ScriptBuild + " (" + ScriptSource.Text.Length + " characters)");
+            StartDevTools();
         }
+
+        /// <summary>Extension point for the developer tools (Dev folder, Debug builds only): empty in a release build.</summary>
+        partial void StartDevTools();
 
         /// <summary>Writes the settings to disk, and into the active preset (a preset always holds the settings last used with it).</summary>
         public void SaveSettings()

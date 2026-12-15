@@ -1,0 +1,44 @@
+<UserControl x:Class="Shiftline.Plugin.GalleryCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Shiftline.Plugin">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Shiftline.Plugin;component/ShiftlineStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="RowTitle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="RowLine" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{StaticResource GlassBorder}" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+                <Setter Property="Margin" Value="0,14,0,14" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border Style="{StaticResource GlassCard}">
+        <StackPanel>
+            <local:IconTitle IconKey="Flask" Text="Developer tools" />
+            <TextBlock Style="{StaticResource CardHint}" Text="Saves pictures of the overlays, made from the invented sample data, and of the plugin window, for the README and GitHub. This card exists only in debug builds." />
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource RowTitle}" Text="Transparent background" VerticalAlignment="Center" />
+                <ToggleButton x:Name="TransparentToggle" Grid.Column="1" Style="{StaticResource SegmentToggle}" IsChecked="True" VerticalAlignment="Center" />
+            </Grid>
+            <Border Style="{StaticResource RowLine}" />
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource RowTitle}" Text="Dark background" VerticalAlignment="Center" />
+                <ToggleButton x:Name="DarkToggle" Grid.Column="1" Style="{StaticResource SegmentToggle}" IsChecked="True" VerticalAlignment="Center" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="OverlaysButton" Style="{StaticResource GlassButton}" Margin="0,0,8,0" Content="Save images of the overlays" Click="SaveOverlays_Click" />
+                <Button x:Name="WindowButton" Style="{StaticResource GlassButton}" Content="Save images of the plugin window" Click="SaveWindow_Click" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" Style="{StaticResource CardHint}" Margin="0,8,0,0" />
+        </StackPanel>
+    </Border>
+</UserControl>
