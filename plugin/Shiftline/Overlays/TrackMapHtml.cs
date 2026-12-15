@@ -83,6 +83,8 @@ namespace Shiftline.Plugin
                 { "startAngle", look.StartAngle },
                 { "centred", options.Centred },
                 { "range", options.GetInt("Range") / 100.0 },
+                { "follow", options.Follow },
+                { "zoom", options.GetInt("Zoom") / 100.0 },
                 { "dot", look.Dot },
                 { "playerR", look.PlayerRadius },
                 { "reach", look.Reach },

@@ -175,8 +175,10 @@ namespace Shiftline.Plugin
             SetRowEnabled("StartAt", ring && !options.Centred);
             SetRowEnabled("Direction", ring);
             SetRowEnabled("Thickness", options.Get("LineStyle") != "Strip");
-            SetRowEnabled("TrackOrientation", options.TrackShapes);
+            SetRowEnabled("TrackOrientation", options.TrackShapes && !options.Follow);
             SetRowEnabled("TrackSize", options.TrackShapes);
+            SetRowEnabled("Camera", options.TrackShapes);
+            SetRowEnabled("Zoom", options.TrackShapes && options.Follow);
         }
 
         private void SetRowEnabled(string key, bool enabled)

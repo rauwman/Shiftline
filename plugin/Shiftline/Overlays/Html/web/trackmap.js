@@ -3,6 +3,8 @@
 // with the update rate (what each shows) and their places from the fast position feed. Like the WPF map, every car is
 // shown a short delay in the past, between the two known places around that moment, so it moves evenly however unevenly
 // the data arrives. Drawn in the shared drawing loop (SL.draw) with the overlay frame rate of General.
+// Follow me (track shapes only): the player's car stays at CAM_Y of the height, the track turns and zooms under it like a
+// navigation view; the track is drawn again every frame from its points, so it stays sharp, and the circles stay upright.
 (() => {
     const canvas = document.getElementById('tm');
     const ctx = canvas.getContext('2d');
@@ -22,6 +24,9 @@
     // the player's circle is smaller by the same, so its ring ends at the player radius (as TrackMapOverlay.RingOutset).
     const RING_OUTSET = 2.5 + 1 - 1.5;
     const NEAR_PLAYER = 0.05;         // part of a lap around the player where the closest car lies on top
+    const CAM_Y = 0.65;               // Follow me: the player's car at this part of the height (more track ahead than behind)
+    const CAM_SECONDS = 0.3;          // Follow me: time constant of the turning (against jitter at the corners of the shape)
+    const CAM_JUMP = 0.08;            // Follow me: a step longer than this part of the track is a jump: the camera is set, not turned
     let L = null;                     // layout
     let track = null;                 // the background and the track, drawn once per layout
     let cars = [];
@@ -39,6 +44,10 @@
     let lastUpdate = -1;
     let delay = 0.1;
     const figures = new Map();        // text|size -> measured ink box
+    let trackLong = 0;                // Follow me: the longer side of the track shape, in layout pixels
+    let cam = null;                   // Follow me: { angle, x, y, t, s } of the last frame
+    let view = null;                  // Follow me: shape point -> window point for this frame, else null
+    let roadLayer = null;             // Follow me with the road style: the layer the road is cut on, every frame
 
     const wrap = (p) => p - Math.floor(p);
     const signed = (t, o) => { let d = (t - o) % 1; if (d > 0.5) { d -= 1; } else if (d <= -0.5) { d += 1; } return d; };
@@ -61,6 +70,19 @@
                 pitLen.push(pitLen[pitLen.length - 1] + Math.hypot(l.pit[i] - l.pit[i - 2], l.pit[i + 1] - l.pit[i - 1]));
             }
         }
+        trackLong = 0;
+        if (l.points) {
+            let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+            for (let i = 0; i < l.points.length; i += 2) {
+                x0 = Math.min(x0, l.points[i]);
+                x1 = Math.max(x1, l.points[i]);
+                y0 = Math.min(y0, l.points[i + 1]);
+                y1 = Math.max(y1, l.points[i + 1]);
+            }
+            trackLong = Math.max(x1 - x0, y1 - y0);
+        }
+        cam = null;
+        roadLayer = null;
         track = drawTrack();
         if (document.fonts && l.font) {
             document.fonts.load('700 12px "' + l.font + '"').then(() => figures.clear());
@@ -219,18 +241,30 @@
 
     // ------------------------------------------------------------------ the track (once per layout)
 
-    function shapePath(c, flat) {
+    /** The path through flat points; f (Follow me) maps a shape point to the window, else the points are used as they are. */
+    function shapePath(c, flat, f) {
         const p = flat;
         c.beginPath();
+        if (f) {
+            for (let i = 0; i < p.length; i += 2) {
+                const q = f(p[i], p[i + 1]);
+                if (i === 0) {
+                    c.moveTo(q[0], q[1]);
+                } else {
+                    c.lineTo(q[0], q[1]);
+                }
+            }
+            return;
+        }
         c.moveTo(p[0], p[1]);
         for (let i = 2; i < p.length; i += 2) {
             c.lineTo(p[i], p[i + 1]);
         }
     }
 
-    function trackPath(c) {
+    function trackPath(c, f) {
         if (L.mode === 'shape') {
-            shapePath(c, L.points);
+            shapePath(c, L.points, f);
             if (L.closed) {
                 c.closePath();
             }
@@ -246,6 +280,9 @@
         }
     }
 
+    const following = () => L.follow && L.mode === 'shape' && L.zoom > 0 && trackLong > 0;
+
+    /** The plate, and the track on it unless Follow me draws the track every frame (drawLines). */
     function drawTrack() {
         const layer = document.createElement('canvas');
         layer.width = canvas.width;
@@ -256,13 +293,21 @@
         c.beginPath();
         c.roundRect(0, 0, L.width, L.height, L.round);
         c.fill();
+        if (!following()) {
+            drawLines(c, null);
+        }
+        return layer;
+    }
+
+    /** The pit lane and the track in the chosen style; f as in shapePath. */
+    function drawLines(c, f) {
         c.lineJoin = 'round';
         if (L.mode === 'shape' && L.pit) {
             c.save();
             c.setLineDash([3, 3]);              // WPF dashes count in pen widths: 2 x 1.5 px
             c.lineWidth = 1.5;
             c.strokeStyle = L.pitLane;
-            shapePath(c, L.pit);
+            shapePath(c, L.pit, f);
             c.stroke();
             c.restore();
         }
@@ -280,15 +325,21 @@
             } else {
                 c.lineWidth = L.stripW;
                 c.strokeStyle = L.strip;
-                trackPath(c);
+                trackPath(c, f);
                 c.stroke();
             }
         } else if (L.style === 'Road') {
             // two thin lines along the track: a wide band with its middle cut out (on a layer of its own)
-            const road = document.createElement('canvas');
-            road.width = layer.width;
-            road.height = layer.height;
+            if (!roadLayer) {
+                roadLayer = document.createElement('canvas');
+                roadLayer.width = canvas.width;
+                roadLayer.height = canvas.height;
+            }
+            const road = roadLayer;
             const r = road.getContext('2d');
+            r.setTransform(1, 0, 0, 1, 0, 0);
+            r.globalCompositeOperation = 'source-over';
+            r.clearRect(0, 0, road.width, road.height);
             r.scale(dpr, dpr);
             r.lineJoin = 'round';
             r.lineCap = 'butt';
@@ -298,12 +349,12 @@
                 c.lineCap = 'butt';
                 c.lineWidth = L.roadGap;
                 c.strokeStyle = L.roadFill;
-                trackPath(c);
+                trackPath(c, f);
                 c.stroke();
                 c.restore();
             }
             r.strokeStyle = L.road;
-            trackPath(r);
+            trackPath(r, f);
             r.lineWidth = L.roadGap + 1.5;
             r.stroke();
             r.globalCompositeOperation = 'destination-out';
@@ -315,10 +366,44 @@
             c.lineWidth = L.thickness;
             c.lineCap = 'round';
             c.strokeStyle = L.line;
-            trackPath(c);
+            trackPath(c, f);
             c.stroke();
         }
-        return layer;
+    }
+
+    // ------------------------------------------------------------------ Follow me
+
+    /** Where the player is on the shape (or the pit lane) and which way the car drives there, in shape points. */
+    function playerPose(me, pct) {
+        const onShape = wrap(reverse ? offset - pct : pct + offset);
+        const at = (q) => (me.inPit && pitAt(q)) || shapeAt(q);
+        const a = at(onShape + 0.002);
+        const b = at(onShape - 0.002);
+        const sign = reverse ? -1 : 1;
+        return { p: at(onShape), dx: sign * (a[0] - b[0]), dy: sign * (a[1] - b[1]) };
+    }
+
+    /** Turns the camera towards the driving direction (smoothed, the shorter way round) and sets view for this frame. */
+    function moveCamera(pose, now) {
+        const target = Math.hypot(pose.dx, pose.dy) > 1e-6 ? -Math.PI / 2 - Math.atan2(pose.dy, pose.dx) : (cam ? cam.angle : 0);
+        if (!cam || Math.hypot(pose.p[0] - cam.x, pose.p[1] - cam.y) > CAM_JUMP * trackLong) {
+            cam = { angle: target, x: pose.p[0], y: pose.p[1], t: now };
+        } else {
+            const k = 1 - Math.exp(-Math.max(0, now - cam.t) / CAM_SECONDS);
+            const turn = ((target - cam.angle) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+            cam.angle += turn * k;
+            cam.x = pose.p[0];
+            cam.y = pose.p[1];
+            cam.t = now;
+        }
+        const s = Math.max(L.width, L.height) / (L.zoom * trackLong);
+        const cos = Math.cos(cam.angle) * s;
+        const sin = Math.sin(cam.angle) * s;
+        const cx = L.width / 2;
+        const cy = L.height * CAM_Y;
+        const x0 = cam.x;
+        const y0 = cam.y;
+        view = (x, y) => [cx + (x - x0) * cos - (y - y0) * sin, cy + (x - x0) * sin + (y - y0) * cos];
     }
 
     // ------------------------------------------------------------------ every frame
@@ -348,6 +433,22 @@
         const centred = L.centred && hasPlayer && L.mode !== 'shape';
         const playerPct = hasPlayer ? shown(me, now) : 0;
 
+        // Follow me: the track is drawn here, turned and zoomed around the player; without a player the whole shape
+        view = null;
+        const follow = following();
+        if (follow) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(0, 0, L.width, L.height, L.round);
+            ctx.clip();
+            if (hasPlayer) {
+                moveCamera(playerPose(me, playerPct), now);
+            } else {
+                cam = null;
+            }
+            drawLines(ctx, view);
+        }
+
         if (L.startLine !== 'Off') {
             if (L.mode === 'shape') {
                 startLine(wrap(offset), now);
@@ -371,6 +472,9 @@
             if (L.mode === 'shape') {
                 const onShape = wrap(reverse ? offset - pct : pct + offset);
                 at = (car.inPit && pitAt(onShape)) || shapeAt(onShape);
+                if (view) {
+                    at = view(at[0], at[1]);
+                }
             } else if (L.mode === 'ring') {
                 at = ringPoint(ringAngle(pct, playerPct, centred), L.ringR);
             } else {
@@ -400,6 +504,9 @@
         for (const d of drawn) {
             drawCar(d.car, d.at);
         }
+        if (follow) {
+            ctx.restore();
+        }
     });
 
     /** The start/finish line across the track: plain, or the Shiftline colours running along it. */
@@ -410,6 +517,14 @@
         if (L.mode === 'shape') {
             centre = shapeAt(at);
             across = shapeAcross(at);
+            if (view) {
+                // the same turn as the track, without its zoom: the line keeps its length on screen
+                const o = view(centre[0], centre[1]);
+                const e = view(centre[0] + across[0], centre[1] + across[1]);
+                const len = Math.hypot(e[0] - o[0], e[1] - o[1]) || 1;
+                centre = o;
+                across = [(e[0] - o[0]) / len, (e[1] - o[1]) / len];
+            }
         } else if (L.mode === 'ring') {
             centre = ringPoint(at, L.ringR);
             const out = ringPoint(at, L.ringR + 1);
