@@ -7,8 +7,6 @@ __pycache__/
 gen_summary.json
 node_modules/
 
-Claude outputs/
-
 installer/Output/
 
 release/
