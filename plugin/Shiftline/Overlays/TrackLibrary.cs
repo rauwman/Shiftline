@@ -316,6 +316,11 @@ namespace Shiftline.Plugin
                 }
             }
 
+            if (externalProblem == null)
+            {
+                PluginLog.Info("Track Map: the track file " + path + " is missing; only own track files are used.");
+            }
+
             Problem = externalProblem ?? "No track shapes found (the track file is missing).";
         }
 
