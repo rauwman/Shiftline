@@ -1,11 +1,11 @@
 <#
-  Developer menu for Shiftline. Short, readable output that can be pasted into a chat.
+  Developer menu for Shiftline. Short, readable output that Claude Code reads at the start of a session.
 
   Usage (from the repository folder):
     powershell -ExecutionPolicy Bypass -File tools\dev.ps1            # menu
     powershell -ExecutionPolicy Bypass -File tools\dev.ps1 -Run start # one item without the menu
 
-  Items: start (chat start summary), build (Debug build, errors only), check (gen.py, check.py, Node tests),
+  Items: start (session start summary), build (Debug build, errors only), check (gen.py, check.py, Node tests),
   release (version, notes check, test points, build, tag, GitHub release; with -DryRun it only shows the steps).
   tools\dev.cmd starts the menu with a double click.
   Output of start/build/check goes to .dev\*.txt and the clipboard, the release summary to .dev\RELEASE.txt.
@@ -17,25 +17,13 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $dev = Join-Path $root '.dev'
 
-# The chats of the project. To rename a chat or add one, change only this list (the menu and the filters follow).
-# Name = menu text and heading of START.txt; Areas = issue areas shown; Ids = INTERCHAT id prefixes;
-# Match = regex for the chat name as written in INTERCHAT (old and new name).
-$script:Chats = @(
-    @{ Name = 'Basis';      Areas = @('no area');                           Ids = @('BA');       Match = 'Basis|Plugin' },
-    @{ Name = 'Features';   Areas = @('area: led', 'area: overlays', 'area: track map'); Ids = @('OV', 'FE'); Match = 'Features|Overlays' },
-    @{ Name = 'Track Data'; Areas = @('area: track data', 'area: track map'); Ids = @('TD');     Match = 'Track Data' }
-)
-
-
 $script:out = New-Object System.Collections.Generic.List[string]
 function Out-Line([string]$text) { Write-Host $text; $script:out.Add($text) }
 function Write-Head([string]$text) { Write-Host ''; Write-Host ('== ' + $text) -ForegroundColor Cyan; $script:out.Add(''); $script:out.Add('== ' + $text) }
 
-function Show-ChatStart {
-    param([string]$Chat)
-    $cfg = $script:Chats | Where-Object { $_.Name -eq $Chat } | Select-Object -First 1
+function Show-SessionStart {
     $script:out.Clear()
-    $script:out.Add('Shiftline chat start' + $(if ($Chat) { ': ' + $Chat } else { '' }) + ', ' + (Get-Date -Format 'yyyy-MM-dd HH:mm'))
+    $script:out.Add('Shiftline session start, ' + (Get-Date -Format 'yyyy-MM-dd HH:mm'))
     Push-Location $root
     try {
         Write-Head 'Git'
@@ -78,7 +66,6 @@ function Show-ChatStart {
                     $groups[$area] += [pscustomobject]@{ Rank = $rank; Num = [int]$i.number; Text = ('#' + $i.number + ' ' + $i.title + $mark + $ms) }
                 }
                 $keys = $groups.Keys | Sort-Object
-                if ($Chat) { $keys = $keys | Where-Object { $cfg.Areas -contains $_ } }
                 foreach ($k in $keys) {
                     Out-Line ($k + ':')
                     $groups[$k] | Sort-Object Rank, Num | ForEach-Object { Out-Line ('  ' + $_.Text) }
@@ -90,17 +77,10 @@ function Show-ChatStart {
         $conflicts = @(Get-ChildItem $dev -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*conflicted copy*' })
         if ($conflicts.Count -gt 0) { $conflicts | ForEach-Object { Out-Line ('CONFLICT: ' + $_.Name) } }
         else { Out-Line 'no conflicted copies' }
-        $inter = Join-Path $dev 'INTERCHAT.md'
-        if (Test-Path $inter) {
-            $open = @(Get-Content $inter -Encoding UTF8 | Where-Object { $_ -match 'Status: open' })
-            if ($Chat) {
-                $who = 'to [^,]*(' + $cfg.Match + ')'
-                $ans = 'answer to (' + ($cfg.Ids -join '|') + ')-'
-                $open = @($open | Where-Object { $_ -match $who -or $_ -match $ans })
-            }
-            $label = 'open INTERCHAT items'
-            if ($Chat) { $label += ' addressed to ' + $Chat }
-            Out-Line ($label + ': ' + $open.Count)
+        $tests = Join-Path $dev 'TESTLIST.txt'
+        if (Test-Path $tests) {
+            $open = @(Get-Content $tests -Encoding UTF8 | Where-Object { $_ -notmatch '^\s*#' -and $_ -match '\|\s*open\s*$' })
+            Out-Line ('open test points: ' + $open.Count)
             foreach ($line in $open) {
                 $t = $line.Trim()
                 if ($t.Length -gt 160) { $t = $t.Substring(0, 160) + '...' }
@@ -259,7 +239,7 @@ function Ask-Default([string]$prompt, [string]$default) {
 # Every step that changes something asks first and any problem stops the run. Run it again to carry on: steps that are
 # already done (version written, commit pushed) are skipped.
 # .dev\TESTLIST.txt holds one test point per line: area | what | open or tested  (no "|" inside the text).
-# The chats append lines, the menu marks them as tested and drops them after a release.
+# Claude appends lines, the menu marks them as tested and drops them after a release.
 
 # Area of a changed file (first match wins); only a hint for what to look at.
 $script:AreaRules = @(
@@ -481,7 +461,7 @@ function Invoke-Release {
         Write-Head '3 Release notes'
         $notes = Join-Path $root ('release\notes-' + $version + '.md')
         if (-not (Test-Path $notes) -or (Get-Item $notes).Length -lt 20) {
-            Stop-Release ('release\notes-' + $version + '.md is missing. Ask the Basis chat to write the release notes (Release ' + $version + ' vorbereiten), then run this item again.')
+            Stop-Release ('release\notes-' + $version + '.md is missing. Ask Claude Code to write the release notes, then run this item again.')
             return
         }
         Out-Line ('notes: release\notes-' + $version + '.md')
@@ -591,7 +571,7 @@ function Invoke-Release {
             Out-Line 'released WITHOUT testing:'
             $deferred | ForEach-Object { Out-Line ('  [' + $_.Area + '] ' + $_.What) }
         }
-        Out-Line 'now try (report the result in the chat, it goes into HISTORY):'
+        Out-Line 'now try (report the result to Claude Code, it goes into HISTORY):'
         $script:AfterReleaseChecks | ForEach-Object { Out-Line ('  - ' + $_) }
         Update-TestList 'drop' ''
         Save-Out 'RELEASE.txt'
@@ -600,25 +580,11 @@ function Invoke-Release {
     } finally { Pop-Location }
 }
 
-function Show-ChatMenu {
-    while ($true) {
-        Write-Host ''
-        Write-Host 'Chat start' -ForegroundColor Cyan
-        for ($i = 0; $i -lt $script:Chats.Count; $i++) { Write-Host ('  ' + ($i + 1) + '  ' + $script:Chats[$i].Name) }
-        Write-Host '  4  Everything'
-        $c = Read-Host 'Choice (Enter = back)'
-        if ($c -in '1', '2', '3') { Show-ChatStart -Chat $script:Chats[[int]$c - 1].Name; return }
-        elseif ($c -eq '4') { Show-ChatStart; return }
-        elseif ($c -eq '') { return }
-        else { Write-Host 'Unknown choice' }
-    }
-}
-
 function Show-Menu {
     while ($true) {
         Write-Host ''
         Write-Host 'Shiftline dev menu' -ForegroundColor Cyan
-        Write-Host '  1  Chat start ...'
+        Write-Host '  1  Session start (Git, issues, test points)'
         Write-Host '  2  Build Debug (errors and warnings only)'
         Write-Host '  3  Checks: gen.py, check.py, Node tests'
         Write-Host '  4  Release (version, build, tag, GitHub release)'
@@ -626,7 +592,7 @@ function Show-Menu {
         Write-Host '  q  Quit'
         $choice = Read-Host 'Choice'
         switch ($choice) {
-            '1' { Show-ChatMenu }
+            '1' { Show-SessionStart }
             '2' { Invoke-Build }
             '3' { Invoke-Check }
             '4' { Invoke-Release }
@@ -639,7 +605,7 @@ function Show-Menu {
 
 switch ($Run) {
     ''      { Show-Menu }
-    'start' { Show-ChatStart }
+    'start' { Show-SessionStart }
     'build' { Invoke-Build }
     'check' { Invoke-Check }
     'release' { Invoke-Release -DryRun:$DryRun }

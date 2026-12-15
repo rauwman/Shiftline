@@ -15,3 +15,6 @@ release/
 
 # private working notes
 .dev/
+
+# instructions for Claude Code (private)
+CLAUDE.md
