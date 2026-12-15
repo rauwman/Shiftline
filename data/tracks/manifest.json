@@ -494,6 +494,18 @@
       "sha256": "50f411c36060fe898e1007f6d8bae8dfc2fe2c4c6ad79f0c3c35bf659fc979bb"
     },
     {
+      "id": "brianza",
+      "config": null,
+      "lengthM": 5711.5,
+      "closed": true,
+      "points": 286,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/brianza.json",
+      "sha256": "53db07ac684a2d4d8761a58a1d8376c973f1b44a119d5ace6e5be175a5e9dbb8"
+    },
+    {
       "id": "bristol",
       "config": null,
       "lengthM": 843,
@@ -2282,6 +2294,18 @@
       "sha256": "7bef9138158da6d0c4e93bc1c435fb917c1d7292cbca1ed017fdcdc3ed9e0620"
     },
     {
+      "id": "le_mans_circuit_de_la_sarthe",
+      "config": null,
+      "lengthM": 13602.9,
+      "closed": true,
+      "points": 681,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/le_mans_circuit_de_la_sarthe.json",
+      "sha256": "a402fd848515a36b8580d0c3e5c1a5a98937e8a8b52489aad39cec35072ac96c"
+    },
+    {
       "id": "ledenon",
       "config": null,
       "lengthM": 3144.3,
@@ -2796,6 +2820,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/monaco.json",
       "sha256": "cc99866f647cd6e121c9251121c3637e3c7e8948ab9f71f5083519f1bc758918"
+    },
+    {
+      "id": "monte_carlo_1966",
+      "config": null,
+      "lengthM": 3130.3,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/monte_carlo_1966.json",
+      "sha256": "116d7898d12305c89f967fdd089343ec6f612650cd98c5cc9cfc989b0830786e"
     },
     {
       "id": "montreal",
@@ -5100,6 +5136,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/virginia_patriot_rev.json",
       "sha256": "f52f9b692264897e6b4c933a90676d47ef1e0902beb1dcfe2c997b615a957631"
+    },
+    {
+      "id": "virginia_patriot_reverse",
+      "config": "Reverse",
+      "lengthM": 1569,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "unchecked",
+      "source": "SIMRacingApps",
+      "file": "layouts/virginia_patriot_reverse.json",
+      "sha256": "c1cbdb81cc7ba897b10762a1aa5d9e5031cd923f61277e8da01f105d1b9305f0"
     },
     {
       "id": "virginia_south",
