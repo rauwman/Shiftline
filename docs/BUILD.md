@@ -10,7 +10,7 @@ Shiftline is a SimHub plugin (settings pages, WPF) plus one LED script. The plug
 
 ## Build and install
 
-1. Clone the repository, for example to `C:\dev\Shiftline`. The project is `plugin\Shiftline\Shiftline.csproj`.
+1. Clone the repository, for example to `C:\dev\shiftline_project\Shiftline`. The project is `plugin\Shiftline\Shiftline.csproj`.
 2. Close SimHub.
 3. Open the project in Visual Studio.
 4. **Debug** builds straight into the SimHub folder (needs write access there, so start Visual Studio as administrator if SimHub is under Program Files). **Release** builds to `plugin\Shiftline\bin\Release\Shiftline.Plugin.dll`, copy that file next to `SimHubWPF.exe` yourself.

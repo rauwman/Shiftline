@@ -22,9 +22,9 @@ const arg = (name, fallback) => {
     return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 const port = Number(arg('--port', 8766));
-// the notes folder as tools/dev.ps1 finds it: SHIFTLINE_NOTES, else ../private/shiftline-dev next to the repository, else .dev
+// the notes folder as tools/dev.ps1 finds it: SHIFTLINE_NOTES, else ../shiftline-dev next to the repository, else .dev
 const notes = process.env.SHIFTLINE_NOTES ||
-    (fs.existsSync(path.join(repo, '..', 'private', 'shiftline-dev')) ? path.join(repo, '..', 'private', 'shiftline-dev') : path.join(repo, '.dev'));
+    (fs.existsSync(path.join(repo, '..', 'shiftline-dev')) ? path.join(repo, '..', 'shiftline-dev') : path.join(repo, '.dev'));
 const messages = path.resolve(arg('--messages', path.join(notes, 'screenshots', 'messages')));
 const web = path.join(repo, 'plugin', 'Shiftline', 'Overlays', 'Html', 'web');
 const fonts = path.join(repo, 'plugin', 'Shiftline', 'Assets', 'Fonts');

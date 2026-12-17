@@ -9,7 +9,7 @@
   release (version, notes check, test points, build, tag, GitHub release; with -DryRun it only shows the steps).
   tools\dev.cmd starts the menu with a double click.
   Output of start/build/check goes to the notes folder (*.txt) and the clipboard, the release summary to RELEASE.txt there.
-  The notes folder: $env:SHIFTLINE_NOTES, else ..\private\shiftline-dev next to the repository folder when it exists,
+  The notes folder: $env:SHIFTLINE_NOTES, else ..\shiftline-dev next to the repository folder when it exists,
   else .dev in the repository folder.
   Only the release item writes to Git (add, commit, tag, push, always after asking). The other items only read it.
 #>
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $dev = $env:SHIFTLINE_NOTES
 if (-not $dev) {
-    $dev = Join-Path (Split-Path -Parent $root) 'private\shiftline-dev'
+    $dev = Join-Path (Split-Path -Parent $root) 'shiftline-dev'
     if (-not (Test-Path $dev)) { $dev = Join-Path $root '.dev' }
 }
 

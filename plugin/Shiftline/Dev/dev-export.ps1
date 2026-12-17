@@ -4,7 +4,7 @@
 #
 #   powershell -NoProfile -File plugin\Shiftline\Dev\dev-export.ps1 [-Folder <path>] [-NoQuit] [-TimeoutSeconds 240]
 #
-# The pictures go to <notes folder>\screenshots: $env:SHIFTLINE_NOTES, else ..\private\shiftline-dev next to the repository
+# The pictures go to <notes folder>\screenshots: $env:SHIFTLINE_NOTES, else ..\shiftline-dev next to the repository
 # folder when it exists, else .dev in the repository folder (as tools\dev.ps1).
 #
 # Stops when SimHub is already running: that is the maintainer's SimHub, it is left alone.
@@ -19,7 +19,7 @@ if (-not $Folder) {
     $root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
     $notes = $env:SHIFTLINE_NOTES
     if (-not $notes) {
-        $notes = Join-Path (Split-Path -Parent $root) 'private\shiftline-dev'
+        $notes = Join-Path (Split-Path -Parent $root) 'shiftline-dev'
         if (-not (Test-Path $notes)) { $notes = Join-Path $root '.dev' }
     }
     $Folder = Join-Path $notes 'screenshots'
