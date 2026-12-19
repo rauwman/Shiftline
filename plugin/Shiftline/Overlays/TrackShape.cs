@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 
@@ -41,6 +42,15 @@ namespace Shiftline.Plugin
         }
 
         public TrackLayout Layout { get; private set; }
+
+        /// <summary>The fitted roads beside the lap.</summary>
+        public Point[][] ExtraRoads { get; private set; }
+
+        /// <summary>Where the start/finish line is drawn beside the lap, null when it lies at index 0.</summary>
+        public Point? StartMark { get; private set; }
+
+        /// <summary>The direction across the road at StartMark, length 1.</summary>
+        public Vector StartMarkAcross { get; private set; }
 
         /// <summary>The fitted points of the track (window coordinates), for the HTML page.</summary>
         public Point[] Points
@@ -98,8 +108,10 @@ namespace Shiftline.Plugin
             Point[] track = Array.ConvertAll(layout.Points, p => turn(p));
             Point[] pit = layout.PitPoints == null ? null : Array.ConvertAll(layout.PitPoints, p => turn(p));
 
+            Point[][] roads = Array.ConvertAll(layout.ExtraRoads, r => Array.ConvertAll(r, p => turn(p)));
+
             double minX = double.MaxValue, minY = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue;
-            foreach (Point p in pit == null ? track : Concat(track, pit))
+            foreach (Point p in (pit == null ? track : Concat(track, pit)).Concat(roads.SelectMany(r => r)))
             {
                 minX = Math.Min(minX, p.X);
                 minY = Math.Min(minY, p.Y);
@@ -114,7 +126,22 @@ namespace Shiftline.Plugin
             Point[] fittedTrack = Array.ConvertAll(track, p => fit(p));
             Point[] fittedPit = pit == null ? null : Array.ConvertAll(pit, p => fit(p));
             Size window = new Size(Math.Ceiling(width * scale + 2 * pad), Math.Ceiling(height * scale + 2 * pad));
-            return new TrackShape(fittedTrack, layout.Closed, fittedPit, layout.PitEntryPct, layout.PitExitPct, window) { Layout = layout };
+            TrackShape shape = new TrackShape(fittedTrack, layout.Closed, fittedPit, layout.PitEntryPct, layout.PitExitPct, window) { Layout = layout };
+            shape.ExtraRoads = Array.ConvertAll(roads, r => Array.ConvertAll(r, p => fit(p)));
+            if (layout.StartMark.HasValue)
+            {
+                // turning and fitting keep angles: the road's direction only needs the turn, across is at right angles to it
+                Point along = turn(new Point(layout.StartMarkAlong.X, layout.StartMarkAlong.Y));
+                Vector across = new Vector(-along.Y, along.X);
+                if (across.Length > 0)
+                {
+                    across.Normalize();
+                    shape.StartMark = fit(turn(layout.StartMark.Value));
+                    shape.StartMarkAcross = across;
+                }
+            }
+
+            return shape;
         }
 
         /// <summary>The point of the track at a LapDistPct.</summary>

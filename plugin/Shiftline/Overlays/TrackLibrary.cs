@@ -38,6 +38,9 @@ namespace Shiftline.Plugin
         public Point[] PitPoints;           // null = no pit lane
         public double PitEntryPct;
         public double PitExitPct;
+        public Point[][] ExtraRoads = new Point[0][];   // roads beside the lap, drawn only
+        public Point? StartMark;            // where the game draws start/finish when that is beside the lap (iRacing)
+        public Vector StartMarkAlong;       // the direction of the road there
         public string[] IRacingNames = new string[0];
         public string[] TrackCodes = new string[0];
 
@@ -110,6 +113,23 @@ namespace Shiftline.Plugin
                     layout.PitPoints = pitPoints;
                     layout.PitEntryPct = entry.Value;
                     layout.PitExitPct = exit.Value;
+                }
+            }
+
+            JArray roads = json["extraRoads"] as JArray;
+            if (roads != null)
+            {
+                layout.ExtraRoads = roads.OfType<JObject>().Select(r => ReadPoints(r["points"] as JArray)).Where(p => p.Length >= 2).ToArray();
+            }
+
+            JObject mark = json["startMark"] as JObject;
+            if (mark != null)
+            {
+                Point[] at = ReadPoints(new JArray(mark["at"] as JArray ?? new JArray(), mark["dir"] as JArray ?? new JArray()));
+                if (at.Length == 2)
+                {
+                    layout.StartMark = at[0];
+                    layout.StartMarkAlong = new Vector(at[1].X, at[1].Y);
                 }
             }
 

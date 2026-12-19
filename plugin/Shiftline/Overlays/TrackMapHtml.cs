@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
@@ -110,6 +111,11 @@ namespace Shiftline.Plugin
                 json["pit"] = look.Shape.PitPoints == null ? null : PointsJson(look.Shape.PitPoints);
                 json["pitEntry"] = look.Shape.PitEntry;
                 json["pitExit"] = look.Shape.PitExit;
+                json["extraRoads"] = new JArray(look.Shape.ExtraRoads.Select(r => PointsJson(r)));
+                if (look.Shape.StartMark.HasValue)
+                {
+                    json["startMark"] = new JArray(look.Shape.StartMark.Value.X, look.Shape.StartMark.Value.Y, look.Shape.StartMarkAcross.X, look.Shape.StartMarkAcross.Y);
+                }
             }
 
             return json.ToString(Formatting.None);
@@ -163,6 +169,7 @@ namespace Shiftline.Plugin
                 { "player", hasPlayer ? player.CarIdx : -1 },
                 { "offset", startOffset },
                 { "reverse", reverse },
+                { "iracing", string.Equals(snapshot.Game, "IRacing", StringComparison.OrdinalIgnoreCase) },
                 { "talking", talking },
                 { "sample", snapshot.IsSample },
             }.ToString(Formatting.None);

@@ -33,6 +33,7 @@
     let player = -1;
     let offset = 0;
     let reverse = false;              // the game drives the layout the other way round: our place = offset - the game's
+    let iracing = false;              // the start mark beside the lap is where iRacing draws it, other games use the lap
     let talking = -1;
     let sample = true;
     let frames = 0;                   // drawn with live data, for the data check of the settings page
@@ -94,6 +95,7 @@
         player = m.player;
         offset = m.offset || 0;
         reverse = !!m.reverse;
+        iracing = !!m.iracing;
         talking = m.talking;
         sample = m.sample;
     });
@@ -302,6 +304,17 @@
     /** The pit lane and the track in the chosen style; f as in shapePath. */
     function drawLines(c, f) {
         c.lineJoin = 'round';
+        if (L.mode === 'shape' && L.extraRoads) {   // beside the lap, in the colour of the track but thinner; below everything
+            c.save();
+            c.lineCap = 'round';
+            c.lineWidth = Math.max(1.5, L.thickness / 2);
+            c.strokeStyle = L.line;
+            for (const road of L.extraRoads) {
+                shapePath(c, road, f);
+                c.stroke();
+            }
+            c.restore();
+        }
         if (L.mode === 'shape' && L.pit) {
             c.save();
             c.setLineDash([3, 3]);              // WPF dashes count in pen widths: 2 x 1.5 px
@@ -515,8 +528,9 @@
         let centre;
         let across;
         if (L.mode === 'shape') {
-            centre = shapeAt(at);
-            across = shapeAcross(at);
+            const mark = iracing && L.startMark;
+            centre = mark ? [L.startMark[0], L.startMark[1]] : shapeAt(at);
+            across = mark ? [L.startMark[2], L.startMark[3]] : shapeAcross(at);
             if (view) {
                 // the same turn as the track, without its zoom: the line keeps its length on screen
                 const o = view(centre[0], centre[1]);
