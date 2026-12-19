@@ -28,26 +28,26 @@
     {
       "id": "adelaide",
       "config": null,
-      "lengthM": 3270.4,
+      "lengthM": 3262.8,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/adelaide.json",
-      "sha256": "ba3c5f445c227249a6ccf75b89e551a28c62388e22c2c0c80cf29229cd92c0a2"
+      "sha256": "a42d324f7d9021c937c8198baf6c29bfc208d76002a54061273d94e43c69f67e"
     },
     {
       "id": "albert_park",
       "config": null,
-      "lengthM": 5304.9,
+      "lengthM": 5299.7,
       "closed": true,
       "points": 266,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/albert_park.json",
-      "sha256": "152b318ecea584bd5c0bf0241bea2ab0b89a2378cef26c7f1577cd7020a43e3d"
+      "sha256": "89ce8032080b246181266b9b39807b2eb12eed71935d7afe2e639500a0e858c8"
     },
     {
       "id": "algarve_gp",
@@ -206,6 +206,18 @@
       "sha256": "46d5a02e2d8556aa27b02bdbabd9f9462dd12422b99070946f3cd6593b38b554"
     },
     {
+      "id": "atlanta_motorsports_park",
+      "config": null,
+      "lengthM": 2954.3,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/atlanta_motorsports_park.json",
+      "sha256": "e68e2d9372674d682934b8790ec845e162e4753b5bc1292c1ebb43f54db7ba24"
+    },
+    {
       "id": "atlanta_quadoval",
       "config": null,
       "lengthM": 2441.4,
@@ -227,7 +239,7 @@
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/atlanta_rallycross_long.json",
-      "sha256": "85dcae4d17c51abd103db138c812ac1a3f341ba46bd2c03cd89e707fa30a92b7"
+      "sha256": "3daf1503de0d1e347c31eb2c99eeb00d7f5222fc83cd5d54c21527fc5c2df824"
     },
     {
       "id": "atlanta_rallycross_short",
@@ -256,62 +268,98 @@
     {
       "id": "autopolis",
       "config": null,
-      "lengthM": 4630.9,
+      "lengthM": 4630.1,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/autopolis.json",
-      "sha256": "5a75e33e5eb94519ebfc0857a6d8008bd3e19d99d725e845594a8b15ccb3b090"
+      "sha256": "0d9a495a6fe82c81890da4379762f57c5474cef3b8cb69e6565ef35c69ba3e82"
     },
     {
       "id": "azure_circuit_azure_circuit_2021",
       "config": "de Monaco",
-      "lengthM": 3311.1,
+      "lengthM": 3309.1,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/azure_circuit_azure_circuit_2021.json",
-      "sha256": "caa219b7aff5fa2c72140d05d0c40be6743b8b471107932b26e42692835edea0"
+      "sha256": "270ca45a37eff3d58f66d3ab79a137cdafd0a564eae9dce175009640e7dabe2e"
     },
     {
       "id": "bahrain",
       "config": "Grand Prix",
-      "lengthM": 5409.3,
+      "lengthM": 5408.4,
       "closed": true,
       "points": 271,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/bahrain.json",
-      "sha256": "dd7cab645e9318fd907cb3c04122083d093e8f72f5db966577a3f679991edb7a"
+      "sha256": "e21eda321e8243357a33bea508295d7a74e2faa389f2c7ca1d11392505815214"
+    },
+    {
+      "id": "bahrain_endurance",
+      "config": "Endurance",
+      "lengthM": 6296.5,
+      "closed": true,
+      "points": 316,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/bahrain_endurance.json",
+      "sha256": "224a5fd666f8ff1fd7ded42d910add9e5c3338d92438680c8871f39c9eef1924"
+    },
+    {
+      "id": "bahrain_outer",
+      "config": "Outer",
+      "lengthM": 3547.7,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/bahrain_outer.json",
+      "sha256": "2eb83a18f201e541620be5eeec5531f6e222da2a65ef79038e2558fabdf78e8a"
+    },
+    {
+      "id": "bahrain_paddock",
+      "config": "Paddock",
+      "lengthM": 3832.3,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/bahrain_paddock.json",
+      "sha256": "e3564e8791230cbeb29709383717f0e4f4f445abb4bcdeab700f25a07833e963"
     },
     {
       "id": "baku",
       "config": null,
-      "lengthM": 5955.1,
+      "lengthM": 5955.9,
       "closed": true,
-      "points": 299,
+      "points": 298,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/baku.json",
-      "sha256": "9cb281cc64a568505deed3f4c48ca255bbcea9fdab56b7ff1178d3ca3a3ad47f"
+      "sha256": "d508e639616afb0ff377a311282c7db0dee8cb6f4cf0d88d0057b50ec823c686"
     },
     {
       "id": "barber_2026",
       "config": null,
-      "lengthM": 3717.4,
+      "lengthM": 3716.8,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/barber_2026.json",
-      "sha256": "220351cb83b5118556b801ceed4c87fff82346ccee78064d9eb85ad0f0da6775"
+      "sha256": "d810e28e683b17e9fe6cd6ae34ff5427f5f6fca0fa53b59e45fa11cb45bda916"
     },
     {
       "id": "barber_full",
@@ -320,34 +368,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/barber_full.json",
-      "sha256": "935d96a2d61f5f1eb33ab7779abfdcc097f36038166e8a999e5c6579120d2568"
-    },
-    {
-      "id": "barber_shorta",
-      "config": null,
-      "lengthM": 2375.4,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/barber_shorta.json",
-      "sha256": "491eac606c797360c015ab6174919d2985a01f678486e1c942f9b2eafd3d4e29"
-    },
-    {
-      "id": "barber_shortb",
-      "config": null,
-      "lengthM": 1239.2,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/barber_shortb.json",
-      "sha256": "de73bab1901366ff6c4d5a5318f7cae8155c42cffb544746c59203fb2b5d188d"
+      "sha256": "9cebc5eda686fca6acb40945ef8ec5ee106f437179afb06887c343c8d511b82e"
     },
     {
       "id": "barcelona_club",
@@ -424,14 +448,14 @@
     {
       "id": "barkriver",
       "config": null,
-      "lengthM": 2201.6,
+      "lengthM": 2201.1,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/barkriver.json",
-      "sha256": "9dea25f5fa920ea738d6417ced1e87bd8356fa3482709665ace14d6ac2755d85"
+      "sha256": "a8be52146847c4530f695296764c3948a74d7ea7e675532e49223c337d9d40e4"
     },
     {
       "id": "bathurst",
@@ -456,6 +480,66 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/belleisle.json",
       "sha256": "ff01778d87966007a2deca40fef93920fd8c0508063c22f29573ec51d7c57037"
+    },
+    {
+      "id": "berlin_e_prix",
+      "config": null,
+      "lengthM": 2352.8,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "Imported",
+      "file": "bysa/layouts/berlin_e_prix.json",
+      "sha256": "80bba7b1db32a89ccbcd901e00edc9e3fa765436ba74be436dd5011aadf17e68"
+    },
+    {
+      "id": "botniaring_long",
+      "config": "botniaring long",
+      "lengthM": 4005.3,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/botniaring_long.json",
+      "sha256": "9a78ae729edffe97fb3712412c5438e9b21a2b10782ccb238d8799d69096eb17"
+    },
+    {
+      "id": "botniaring_long_w_chicane",
+      "config": "botniaring long w/chicane",
+      "lengthM": 4004.8,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/botniaring_long_w_chicane.json",
+      "sha256": "d78527762c99d86c0565284502ac65d1bd0c2df2bf165113f2f212b8a833e1a0"
+    },
+    {
+      "id": "botniaring_short",
+      "config": "Short",
+      "lengthM": 2617.8,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/botniaring_short.json",
+      "sha256": "19115bfbd31910272762ff075bb7614a7408e74281387ff322cb6071f86d46ce"
+    },
+    {
+      "id": "brands_hatch_indy",
+      "config": "Indy",
+      "lengthM": 1919.9,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/brands_hatch_indy.json",
+      "sha256": "8de9b753d3c254f46f3487ed673591fb97ad6ddbe3f2c5f64a8cce65d1736740"
     },
     {
       "id": "brandshatch_grandprix",
@@ -494,16 +578,28 @@
       "sha256": "50f411c36060fe898e1007f6d8bae8dfc2fe2c4c6ad79f0c3c35bf659fc979bb"
     },
     {
+      "id": "brasilia_full",
+      "config": "Full",
+      "lengthM": 5462.3,
+      "closed": true,
+      "points": 273,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/brasilia_full.json",
+      "sha256": "34aaa7973f100809d1144536674762851420c9218f3da3325109c36be3ddd009"
+    },
+    {
       "id": "brianza",
       "config": null,
-      "lengthM": 5711.5,
+      "lengthM": 5709.1,
       "closed": true,
       "points": 286,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/brianza.json",
-      "sha256": "53db07ac684a2d4d8761a58a1d8376c973f1b44a119d5ace6e5be175a5e9dbb8"
+      "sha256": "d6a278e3e6b92ce368217d27e9b04f15716bf099678609eff8ca5fe58effb389"
     },
     {
       "id": "bristol",
@@ -552,6 +648,18 @@
       "source": "SIMRacingApps",
       "file": "layouts/bristol_fullpit.json",
       "sha256": "ed06fe8c33e9ec369bc64fcdf2818f0ec73ad7bbe4460e26b6039f69921576c7"
+    },
+    {
+      "id": "buenos_aires_no15",
+      "config": "Circuito No.15",
+      "lengthM": 6028.6,
+      "closed": true,
+      "points": 302,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/buenos_aires_no15.json",
+      "sha256": "24bd64ff850c86de1268dadbfacf772c30fa4e6945dc6bd1a9eeb3e1a17777aa"
     },
     {
       "id": "bullring",
@@ -662,6 +770,18 @@
       "sha256": "8af5e34c51810322913ba26323e6aea32523e6ce4cf2f584675e4cdf750a86fe"
     },
     {
+      "id": "campo_grande",
+      "config": "Full",
+      "lengthM": 3502.1,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/campo_grande.json",
+      "sha256": "2ed2a6c88a4c0b2f02af322e98ff848ad84ef707f8eb06584f3ea80b2f172e2c"
+    },
+    {
       "id": "cedarlake",
       "config": null,
       "lengthM": 494.1,
@@ -674,232 +794,88 @@
       "sha256": "0384fe58129b28f16b08ec57655f957955c0780a7e7e7598dbee4441e26ab4d8"
     },
     {
-      "id": "charlotte_2018_2019_rallycrosslong",
-      "config": null,
-      "lengthM": 1334.7,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_2019_rallycrosslong.json",
-      "sha256": "24219193455c8cfb57e136724185865e44cde9c84ca23096a736dc84d32d6d52"
-    },
-    {
-      "id": "charlotte_2018_2019_roval",
-      "config": null,
-      "lengthM": 3608.1,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_2019_roval.json",
-      "sha256": "b8a9f62cae20e6ff22a5bc8e5b17cbad02c97e28544d36a2945095f8cf33524c"
-    },
-    {
-      "id": "charlotte_2018_fullroadcourse",
-      "config": null,
-      "lengthM": 3515.3,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_fullroadcourse.json",
-      "sha256": "e284990daa47045a56d33f503168c65c45c4f7c2ed8e61a39d78ac78efbda27b"
-    },
-    {
-      "id": "charlotte_2018_legendsoval",
-      "config": null,
-      "lengthM": 449.2,
-      "closed": true,
-      "points": 256,
-      "pit": false,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_legendsoval.json",
-      "sha256": "8c57c50fa3ea6d26b9cf10cb7dcf18ecc0e8a7ec92abdc803ed3d2478ce48bbc"
-    },
-    {
-      "id": "charlotte_2018_legendsrclong",
-      "config": null,
-      "lengthM": 2545.5,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_legendsrclong.json",
-      "sha256": "d8965de4716e9ebd338fcadafaa3d80d6c8c2a2ec18dffed90a58e70a050093d"
-    },
-    {
-      "id": "charlotte_2018_legendsrcmed",
-      "config": null,
-      "lengthM": 1998.1,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_legendsrcmed.json",
-      "sha256": "7ae683066c0264534e069afd745fbede11ddc152fd0661a051620a5e6cf95122"
-    },
-    {
-      "id": "charlotte_2018_legendsrcshort",
-      "config": null,
-      "lengthM": 1279.8,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_legendsrcshort.json",
-      "sha256": "b83bfbbdacbc9228451cec024f351f09d43206a81004b89b40363d1a7ae70846"
-    },
-    {
       "id": "charlotte_2018_oval",
       "config": null,
       "lengthM": 2346.3,
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/charlotte_2018_oval.json",
-      "sha256": "862714b61162faeb4cccdd541b6f30b847251f6dea7e78407f7513205704dfc8"
-    },
-    {
-      "id": "charlotte_2018_roval",
-      "config": null,
-      "lengthM": 3608.1,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_roval.json",
-      "sha256": "c8dcdf57f85e10a0f84a7b50be75a23d78bed1b22b9de665b6658ca511f14a19"
-    },
-    {
-      "id": "charlotte_2018_rovallong",
-      "config": null,
-      "lengthM": 3900.5,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_2018_rovallong.json",
-      "sha256": "71c4904d63aea23a24753369c871e50f2de9a84fc279082980928f8632d5304a"
+      "sha256": "0be2d03a755c109831c707c6e2ca698516e46b98f78e64d2517dfbe5212108f0"
     },
     {
       "id": "charlotte_2025_legendsrc2025",
       "config": "Legends Road Course 2025",
-      "lengthM": 1841.4,
+      "lengthM": 1838,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/charlotte_2025_legendsrc2025.json",
-      "sha256": "07d2a2a1ffa9b686a1e3bf9b2e7ac992db567642e9c15b9684ccc3bea5c11697"
+      "sha256": "e83a83b9ff8d4edf62c040d83eb1feccd26c973227c44a2f94c063a67ba0c3f1"
     },
     {
       "id": "charlotte_2025_legendsrcshort",
       "config": "Infield Road Course",
-      "lengthM": 1252.4,
+      "lengthM": 1252.2,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/charlotte_2025_legendsrcshort.json",
-      "sha256": "38fcf3988887bd1304e8a7aa0879de8029bf15a7324ee85ca5565de1fee9e6ae"
+      "sha256": "87fb8f27c4152f801180df47b85d5101f6b6e1d2b2df499dccfbd228046c6ff1"
     },
     {
       "id": "charlotte_2025_rallycrosslong_nojoker",
       "config": "Dirt Road",
-      "lengthM": 1366.5,
+      "lengthM": 1362.4,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/charlotte_2025_rallycrosslong_nojoker.json",
-      "sha256": "faaeb41f2aa687890f037a1e20eb3e784faac3bce8a3271aa45542276dbe511c"
+      "sha256": "692408cdeefb36b5511878a6e0511c136f334d57322c3277db8e083c566f3a7d"
     },
     {
       "id": "charlotte_2025_roval2019",
       "config": "Roval 2019",
-      "lengthM": 3673.3,
+      "lengthM": 3671.3,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/charlotte_2025_roval2019.json",
-      "sha256": "d9f4c7fe8622c80016ddf105b22f731e436051005694c5a0d5cd5fece927eeb4"
+      "sha256": "cb922a7d4d190d4c36722a44e3a490ea1a1b8b6e44f41e1d4be88030cbf3c468"
     },
     {
       "id": "charlotte_2025_roval2025",
       "config": "Roval 2025",
-      "lengthM": 3693.7,
+      "lengthM": 3692,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/charlotte_2025_roval2025.json",
-      "sha256": "2a2d665df5735c49db63a63eced7a16c057a00ffcf0dd6b8c7547062f6974d07"
+      "sha256": "e42b59eb1c09336f5442804720907568ecaeead07ab680b1a0843aa92af4137e"
     },
     {
       "id": "charlotte_2025_rovalnochicanes",
       "config": "Roval No Chicanes",
-      "lengthM": 3621.8,
+      "lengthM": 3620.4,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/charlotte_2025_rovalnochicanes.json",
-      "sha256": "89a22c3384ca0d8bd664a74ade0f3a15021f0a221971bc654a52b5aa28009fae"
-    },
-    {
-      "id": "charlotte_fullroadcourse",
-      "config": null,
-      "lengthM": 3515.3,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_fullroadcourse.json",
-      "sha256": "f34dea10e9af52cb47e56150be647e837d6519c4e202aa268c0769605d8f739c"
-    },
-    {
-      "id": "charlotte_infieldrc",
-      "config": null,
-      "lengthM": 1188.3,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_infieldrc.json",
-      "sha256": "3c474297c2ffa66b30876fc89a6df6f0539e666acdf34b66d4e66cbf300d2233"
-    },
-    {
-      "id": "charlotte_legendsoval",
-      "config": null,
-      "lengthM": 449.2,
-      "closed": true,
-      "points": 256,
-      "pit": false,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/charlotte_legendsoval.json",
-      "sha256": "b1c1f0987c2bc9ee85d7b65a4382d780967d81f3ce1c546f2c1fb252a7b30439"
+      "sha256": "f11c20a2d7a2d24395171f0fda3bd10eab5bb8c6609fa7d5b460cb232e527011"
     },
     {
       "id": "charlotte_quadoval",
@@ -908,10 +884,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/charlotte_quadoval.json",
-      "sha256": "530e71944d649048df53651196a6935322fc9f2b49428944690e572a4812f93a"
+      "sha256": "74dd59b6b8c6122c4b22db83931999b4415defc7592fc7dcbcc9f79e825fd67c"
     },
     {
       "id": "charlottedirt",
@@ -1012,14 +988,26 @@
     {
       "id": "cota_nascarwest",
       "config": "NASCAR West",
-      "lengthM": 3717.2,
+      "lengthM": 3716.2,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/cota_nascarwest.json",
-      "sha256": "d4292e26bfe9767a1d3cb83b3308cdcf50cbc392a518b9585badf99d3f8c2f6e"
+      "sha256": "ca94b190e865400d012cafed2d2632198f1d768757cce207b9f3658425818127"
+    },
+    {
+      "id": "cota_national",
+      "config": "National",
+      "lengthM": 3717.2,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/cota_national.json",
+      "sha256": "656a1ebdf1c1bb4c27b911489d0a6d604ed651a311d1a1a8b7d38f3a9840ab5e"
     },
     {
       "id": "cota_west",
@@ -1328,10 +1316,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/gateway_oval.json",
-      "sha256": "a2e42992c7af87510ccb07070f3085b0a81b67e32c89a2f2bd5472a6be41b4f2"
+      "sha256": "4d6af105bfdfc187e1729c01421aba882c7f56cb4b837a46e959489f41dc8677"
     },
     {
       "id": "gateway_road",
@@ -1346,16 +1334,28 @@
       "sha256": "670ec4f4f1e6862e5e207315b27503ec5a6bffa24daa29a974d718130511d722"
     },
     {
+      "id": "guapor",
+      "config": null,
+      "lengthM": 3079.1,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/guapor.json",
+      "sha256": "7e0e8194e33fc96bd0e34d32b81f923cde738f362394c3e497af8f37fe6fa07a"
+    },
+    {
       "id": "hanoi",
       "config": null,
-      "lengthM": 5604.6,
+      "lengthM": 5582.8,
       "closed": true,
-      "points": 281,
+      "points": 280,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/hanoi.json",
-      "sha256": "68502a712b8c084e3597c9702624ef479039fe873cc3bf3cafa84d451f96fd9f"
+      "sha256": "9ef4dc278b79d66dd3a01d2079fb4ebcc2db1399d4ebcfc5b277e48649f4d857"
     },
     {
       "id": "hickory",
@@ -1552,14 +1552,14 @@
     {
       "id": "husets",
       "config": null,
-      "lengthM": 544.1,
+      "lengthM": 543.2,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/husets.json",
-      "sha256": "bb9cc449771a05b30b6b4ae38cb74a360247fdeba8e8bfda2cd920d7f85d3265"
+      "sha256": "ec3b7f36bac8d7831dbe5a9fa31238f598607888fe3acd80e2eba6d1ee833d01"
     },
     {
       "id": "imola_gp",
@@ -1584,18 +1584,6 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/imola_moto.json",
       "sha256": "c47fb78749129e2f68e9042b934f54ce7d24f0a90ff5f152feb0c1f88c78e0cd"
-    },
-    {
-      "id": "indianapolis",
-      "config": null,
-      "lengthM": 4173.5,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/indianapolis.json",
-      "sha256": "ea138917f0cd8b912875238361e0c9992ddbf2a5322c785e82239dfb26bb92d1"
     },
     {
       "id": "indianapolis_2022_oval",
@@ -1864,14 +1852,14 @@
     {
       "id": "jeddah",
       "config": null,
-      "lengthM": 6182.6,
+      "lengthM": 6180.8,
       "closed": true,
       "points": 310,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/jeddah.json",
-      "sha256": "c1d47b5a1764753689d45ba02ed8609063599c34ce2fe2fac7c7a188dc4bd77a"
+      "sha256": "b7a0b8f0d9851d1cd6c3358559810083a1779adc73bf247ab3f73256a67c824d"
     },
     {
       "id": "jerez_gp",
@@ -2126,6 +2114,18 @@
       "sha256": "19bb306218f82cd869bbfbc63f0db9255ee0ace1ad41858ad4b4905e7c685346"
     },
     {
+      "id": "kyalami_gp",
+      "config": null,
+      "lengthM": 4520.7,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/kyalami_gp.json",
+      "sha256": "880f824214f1ed885678adf8c4a3f121c07b878e3fbdfc860e16c2e959152178"
+    },
+    {
       "id": "lacoliseum",
       "config": null,
       "lengthM": 423.8,
@@ -2144,10 +2144,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/lagunaseca.json",
-      "sha256": "197176ea806af14f214e09d79748e0c843c116d0b94d8bc8cf1752805c16b59b"
+      "sha256": "2b313c9cc1f8374c61603d59480f384779fc2def5b3d18653ef688f7a2fac6e3"
     },
     {
       "id": "lagunaseca_school",
@@ -2156,10 +2156,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/lagunaseca_school.json",
-      "sha256": "706cccb4e9d28debf3e496eb23dc9e53f65987882dde1cca5adf7a3b287ae1c6"
+      "sha256": "1189682ea5bf0795b18d1c747ebe04fbebadface82b0e4e64b0b0f02a1c78658"
     },
     {
       "id": "lakeland",
@@ -2284,26 +2284,26 @@
     {
       "id": "las_vegas",
       "config": null,
-      "lengthM": 6219.7,
+      "lengthM": 6207.8,
       "closed": true,
-      "points": 312,
+      "points": 311,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/las_vegas.json",
-      "sha256": "7bef9138158da6d0c4e93bc1c435fb917c1d7292cbca1ed017fdcdc3ed9e0620"
+      "sha256": "dcc771e4ad3c6ab6e895dd6fbefe085e3831da9ea20341c2c7fab6ca84d18398"
     },
     {
       "id": "le_mans_circuit_de_la_sarthe",
       "config": null,
-      "lengthM": 13602.9,
+      "lengthM": 13600.7,
       "closed": true,
       "points": 681,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/le_mans_circuit_de_la_sarthe.json",
-      "sha256": "a402fd848515a36b8580d0c3e5c1a5a98937e8a8b52489aad39cec35072ac96c"
+      "sha256": "95c87280c710ca9082f2e756583b3bc77f7a322aaf3fd15a20e5e88db104e3d5"
     },
     {
       "id": "ledenon",
@@ -2432,10 +2432,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/limerock_chicane.json",
-      "sha256": "b4adf0a7e6a3a06cdcc5ecad988e3846080f1480a6bdee58b632cc09d6a7f170"
+      "sha256": "35991faf1c54ee3191139688e75068d73abc5e3d47d6118cb1150f1ec0e7e61f"
     },
     {
       "id": "limerock_full",
@@ -2444,10 +2444,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/limerock_full.json",
-      "sha256": "efcaf65c5cb3621cbcc679c6c18feee4ba8ed40e69a0722b3d4109f99f17f9c5"
+      "sha256": "060f0e0c1fa754b85da9c0aa698b23db510f94f0bbeb4ea023406cc1f2e22d12"
     },
     {
       "id": "limerock_full_school",
@@ -2456,10 +2456,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/limerock_full_school.json",
-      "sha256": "9e372ce5affd026a25e749a5f1aecd477fe322d65755164c63c6e4623077a5a3"
+      "sha256": "0f6a3289d053f58bb5f8775a8ee4edad8c061a025a001bedebd8bc73ea33a7ca"
     },
     {
       "id": "lincoln",
@@ -2488,26 +2488,26 @@
     {
       "id": "lusail",
       "config": "Grand Prix",
-      "lengthM": 5420.4,
+      "lengthM": 5419.2,
       "closed": true,
       "points": 271,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/lusail.json",
-      "sha256": "6fe36e2b866c77f15085dec761f24907d901e56cf1a93d495c1e16de282802a9"
+      "sha256": "d56621a9ce3772ee70a4807487974d94964bce438f8b4ae2f0fda966e1335727"
     },
     {
       "id": "madrid",
       "config": "Circuito del Jarama",
-      "lengthM": 3900.8,
+      "lengthM": 3900,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/madrid.json",
-      "sha256": "c05d47ccc80ce55150103c9e9222037d483c92908e5b4d3a9499777cf5c201f1"
+      "sha256": "8447243ea2ad66bf5efdbdd6a10c0963597e26ce2ad9e22d0221d64ee49ec035"
     },
     {
       "id": "magnycours_gp",
@@ -2536,98 +2536,98 @@
     {
       "id": "mexico",
       "config": "Mexican Grand Prix",
-      "lengthM": 4302.6,
+      "lengthM": 4301.3,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/mexico.json",
-      "sha256": "528bf836cc951bbe5d8e9eaf3d0af0e8eb45a8952278cf5c5ce2c12ddaab44f4"
+      "sha256": "6dedfab92ca194391e5075c73e6ae2fd25584088b7e42a8ae2118dbf52801d9d"
     },
     {
       "id": "mexicocity_ev",
       "config": "Mexico City E-Prix",
-      "lengthM": 2613.7,
+      "lengthM": 2613,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/mexicocity_ev.json",
-      "sha256": "ec23f16de5ee5025c940ae74e9031bbf398ca60a00f8565ecf8a55e95bd84b3f"
+      "sha256": "e552bf58e57281686a934f04da704562d941da27eefb003a340243650f51b7bd"
     },
     {
       "id": "mexicocity_gphistoric",
       "config": "Mexican Grand Prix",
-      "lengthM": 4301.4,
+      "lengthM": 4300.3,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/mexicocity_gphistoric.json",
-      "sha256": "d3884fc36711105a6aa8e97d29f6ebb995dc9543752ab614e478b366092d63c8"
+      "sha256": "638caaf09c95ff266cfb6c8e4fb3feaaaa274453957df4efbb99e38b193cd5b0"
     },
     {
       "id": "mexicocity_national",
       "config": "National",
-      "lengthM": 3905.7,
+      "lengthM": 3904.8,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/mexicocity_national.json",
-      "sha256": "c9849be2dc71532a13cc8d147bfa33934f2281d30e74cad82246abf79523b3f9"
+      "sha256": "b61ac3357ffadfb222b10b42ee832d655474a9f4168185e3a30acfd0839e8f6c"
     },
     {
       "id": "mexicocity_nationalhistoric",
       "config": "National Historic",
-      "lengthM": 3837.7,
+      "lengthM": 3837.1,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/mexicocity_nationalhistoric.json",
-      "sha256": "0bfdebcafe0bf6ede4990deef8af1016db8c59d7a8a92f6d97e31e268e1d4d1f"
+      "sha256": "b989382a833ea03f85f5cf0eee5f6fa49f003eb377437d27d55382e94cbf02ab"
     },
     {
       "id": "mexicocity_oval",
       "config": "Oval",
-      "lengthM": 1591,
+      "lengthM": 1590.8,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/mexicocity_oval.json",
-      "sha256": "3e914b1a07f9af01baedcea46907b224f638b6aaec43a8f183de48aa876116fa"
+      "sha256": "9507c6a209db85dc815a3aa235e3effb436934d2b97c14929127d67229b13240"
     },
     {
       "id": "mexicocity_ovalstadium",
       "config": "Oval Stadium",
-      "lengthM": 1667.5,
+      "lengthM": 1665.9,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/mexicocity_ovalstadium.json",
-      "sha256": "757dbbc80a0c1a675712dffd7c80a7c5435cb15f57b4e4da22fa5834a37b07cf"
+      "sha256": "db7c7735a836d8cd8e19dfb33e8e76193250911f211190a0d1842184c35be53b"
     },
     {
       "id": "miami",
       "config": null,
-      "lengthM": 5399.5,
+      "lengthM": 5398.3,
       "closed": true,
       "points": 271,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/miami.json",
-      "sha256": "2a0cfeb06d4a6b241c8ccb6f4e3880955f8e1851a1056e4adf0311a6dc80ee8f"
+      "sha256": "dffbac310a2075392d313c5cfdf47d29016edccfe97e89dcf85282ca056281d0"
     },
     {
       "id": "michigan",
@@ -2648,10 +2648,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/michigan_2015.json",
-      "sha256": "038bfcc0f75eb62fa7a57c4109413e921f40b47717c3721678c8543006da7f0f"
+      "sha256": "0dc0341a59771c33c05f0e6ddf2802c72c34507f09c8f9523da5adf82fe33935"
     },
     {
       "id": "michigan_2018",
@@ -2672,10 +2672,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/midohio_altoval.json",
-      "sha256": "ae411cd2c3396630f0984833a1146bdea5d63f58c9a7bc50c57c5cab0c144ac7"
+      "sha256": "175696adfb42dda9f78dee33bc15b1ebfba7428a396328c3446c528335188925"
     },
     {
       "id": "midohio_chicane",
@@ -2684,10 +2684,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/midohio_chicane.json",
-      "sha256": "4c9e91a14b0ad60b0b71f8c6cf4f60f725e74383c8dfcb21af69244973011f60"
+      "sha256": "8793c2179f6abf873bbea948e4ae7f8067f3bf6ab9d59f2575b6040bce345992"
     },
     {
       "id": "midohio_full",
@@ -2696,10 +2696,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/midohio_full.json",
-      "sha256": "ea2152549390737a81def2caa4bf71318c5bcf3ffe9f737f638b11080db5b6da"
+      "sha256": "41d499e7b542fd56bd9246ea2bc8a30b5a04617e870e3ab38cc159c23adc68ef"
     },
     {
       "id": "midohio_oval",
@@ -2708,10 +2708,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/midohio_oval.json",
-      "sha256": "173756ad9b7c1f9dd366ba4947252fe363ba11cd264ac275152a24b276ef70b4"
+      "sha256": "1e536b4adacd194ac3cf65f7ee1fe80ca42d97f1a5e74815bd2b3fa141aba393"
     },
     {
       "id": "midohio_short",
@@ -2720,10 +2720,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/midohio_short.json",
-      "sha256": "2ba6978225ceb075bba1a3d097993519d3162d73069acee611bf8f26387154cf"
+      "sha256": "f2c725255a9a501dbcd6a4425477cea39c5b4c46eb6e3c2027b66ecfd46e0979"
     },
     {
       "id": "millbridge",
@@ -2744,10 +2744,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/milwaukee.json",
-      "sha256": "dc4a051e07974bcc3834282ccb1ac70ab6f92eba5b40a9a033527e10c029eb7e"
+      "sha256": "79d9e1ef4af1523f4992311ae85009405faf83f069b49e830544221763c6d3b2"
     },
     {
       "id": "misano_club",
@@ -2812,26 +2812,26 @@
     {
       "id": "monaco",
       "config": null,
-      "lengthM": 3310.7,
+      "lengthM": 3308.9,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/monaco.json",
-      "sha256": "cc99866f647cd6e121c9251121c3637e3c7e8948ab9f71f5083519f1bc758918"
+      "sha256": "250a2b845cf8e62d18f72df872140b5769e102668f85d5349ddf0547bd79cfab"
     },
     {
       "id": "monte_carlo_1966",
       "config": null,
-      "lengthM": 3130.3,
+      "lengthM": 3121.7,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/monte_carlo_1966.json",
-      "sha256": "116d7898d12305c89f967fdd089343ec6f612650cd98c5cc9cfc989b0830786e"
+      "sha256": "cd68653eb38fae4d8c9ed75a704452404c4c6e66e60ab41e5b6922e88721d3b6"
     },
     {
       "id": "montreal",
@@ -3316,14 +3316,14 @@
     {
       "id": "nurburgring_nordschleifetourist",
       "config": "Touristenfahrten",
-      "lengthM": 20738.6,
+      "lengthM": 20732.9,
       "closed": true,
       "points": 1038,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/nurburgring_nordschleifetourist.json",
-      "sha256": "01ac9b803b18bc0f08751e55569e4d98cba44d850014ad33c3fa0e69e904ea12"
+      "sha256": "2de3fcc37e804f834bdd0ed156cd8f916737d1bcf36f474c56196de0949eb1d8"
     },
     {
       "id": "nurburgring_sprintchicane",
@@ -3644,22 +3644,22 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/oxford_short.json",
-      "sha256": "38ff25dabaf03634691bf1610aac651194813808a894738d6ff169794a578f81"
+      "sha256": "1e4a647d5aa79d2ddf5c22758869e2b338702a475b0713223ec6dbf4803b9186"
     },
     {
       "id": "paul_ricard",
       "config": "Piste GP",
-      "lengthM": 5757.4,
+      "lengthM": 5756.2,
       "closed": true,
       "points": 288,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/paul_ricard.json",
-      "sha256": "9b46528d6d29049dbbff9642b5f88c09e9cf563624ef95dfeb8407a68261a02a"
+      "sha256": "dde768cb5ee4b8cf7303c0c1f77c3afe6a6db5aea9d78444365e3c4d890cf2af"
     },
     {
       "id": "pevely",
@@ -3692,10 +3692,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/phoenix_2012.json",
-      "sha256": "92306788e0c8517835510f16dcfd892524eccae7f5db9ab1064160e72a7c0c33"
+      "sha256": "b8b8724fe7873ec651b8b8790ad7e7f572bf4a089e58592d35e80a2b4cbe4016"
     },
     {
       "id": "phoenix_2012_oval",
@@ -3704,10 +3704,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/phoenix_2012_oval.json",
-      "sha256": "7d78eba455e9309ebd16aae3472f8b7c32238cc5b87344eec1c55c391eb34732"
+      "sha256": "de9638f87ff319dd48935daaa630ea702dfe4d3c72cd3dedbc6b286d90ecb113"
     },
     {
       "id": "phoenix_2012_ovalopen",
@@ -3716,10 +3716,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/phoenix_2012_ovalopen.json",
-      "sha256": "11b18c358f71b54b3614390b639dc22ae7ee41c2783d13817b931c8849ec5445"
+      "sha256": "4ecd0ef1cb7e1b40ed51275be541763310ce718598a991551a07a78a96a58d36"
     },
     {
       "id": "phoenix_2021_oval",
@@ -3860,10 +3860,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/richmond.json",
-      "sha256": "066e37d807dae83c497f29cc22cc457dbe0d96e91ff039c7256990437bda5b3e"
+      "sha256": "128473bdc97b3c12e6178cdc171bcca1f6d2892e73ccc923567bf771fd929a99"
     },
     {
       "id": "roadamerica_bend",
@@ -3872,10 +3872,10 @@
       "closed": true,
       "points": 324,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/roadamerica_bend.json",
-      "sha256": "bf5b6029b5422ef6e3073c4a434c4dcc17e7ae123d62909b3c305834ee3d7523"
+      "sha256": "05ef70aa5a2ff3dccd97c6784206df67b61f0010d8fb1fd7806f4e1832f7b267"
     },
     {
       "id": "roadamerica_full",
@@ -3884,10 +3884,10 @@
       "closed": true,
       "points": 321,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/roadamerica_full.json",
-      "sha256": "d9cfd935ec7dc5637d1c91330d8a890ee2729c85e6402bc90ac305d6a6957228"
+      "sha256": "90beb7b03de0502690bee768bc0f918fcd6c86bd8b2413c9dfa4245122694c27"
     },
     {
       "id": "roadatlanta_club",
@@ -4000,14 +4000,14 @@
     {
       "id": "sakhir_short",
       "config": "Bahrain Grand Prix",
-      "lengthM": 5410.1,
+      "lengthM": 5409,
       "closed": true,
       "points": 271,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/sakhir_short.json",
-      "sha256": "dc7c36df8b731cb549379724392d0ab7ed71c2936a114b5d4ba4d3246ed567f3"
+      "sha256": "fd9c4cc481d974ca2b9f046fb5bae845291e4c391028c4307f2b1c1184b9b951"
     },
     {
       "id": "sandown",
@@ -4058,16 +4058,40 @@
       "sha256": "c2fc3ac1deeb143f6cd18373fcfa00d35e333f281f2ebce212b3d41138ec8ae7"
     },
     {
+      "id": "sepang_full",
+      "config": "Full Loop",
+      "lengthM": 5537.3,
+      "closed": true,
+      "points": 277,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/sepang_full.json",
+      "sha256": "ac4bb0e20b905137713340024c9d6da941001a67e04f3c6c7cf21b21f1b187f8"
+    },
+    {
+      "id": "sepang_north",
+      "config": "North Loop",
+      "lengthM": 2788.5,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/sepang_north.json",
+      "sha256": "155803980e242d4566a61aad4f315f3731ed5fc51d9f526ac0202a87bf9c031c"
+    },
+    {
       "id": "shanghai",
       "config": null,
-      "lengthM": 5447.1,
+      "lengthM": 5446,
       "closed": true,
       "points": 273,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/shanghai.json",
-      "sha256": "58240d95eab9663d98308ab567d4611db1f7233f899666fb3203d45e27de69f9"
+      "sha256": "d1a0002f1ee767eee480c568af6e334420d4f150ede6c4f778586c1e023e19f0"
     },
     {
       "id": "silverstone_2019_gp",
@@ -4168,14 +4192,14 @@
     {
       "id": "silverstone_short",
       "config": "International",
-      "lengthM": 2974.6,
+      "lengthM": 2974.2,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/silverstone_short.json",
-      "sha256": "8d139ea5302d9ab6a2f92652ac79807f24d7da8e32c68b02cbf260338309cbfa"
+      "sha256": "738004ae083e0c0e390a610fb9e7104b55c0da896d305003eed645e8c9ea4474"
     },
     {
       "id": "silverstone_southern",
@@ -4192,14 +4216,14 @@
     {
       "id": "singapore",
       "config": null,
-      "lengthM": 4968,
+      "lengthM": 4951.1,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/singapore.json",
-      "sha256": "44c646ab005a488d7ac569ba903aa65a5804c0d14f100d0cdc01a3f2224c417d"
+      "sha256": "56b757f6594d38749eadaad0929d95e3c916a01193ddbcd58673837438703e98"
     },
     {
       "id": "slinger_figure8",
@@ -4212,18 +4236,6 @@
       "source": "SIMRacingApps",
       "file": "layouts/slinger_figure8.json",
       "sha256": "73fa57b3004333b793e24ccd242f531348224356297acb045eeac9645a1a8dda"
-    },
-    {
-      "id": "slinger_figure8jump",
-      "config": null,
-      "lengthM": 446.7,
-      "closed": true,
-      "points": 256,
-      "pit": false,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/slinger_figure8jump.json",
-      "sha256": "44bb9fcc1323492bf335571f5c386e01964a13a9c715ed24b3ebcb282cb2e137"
     },
     {
       "id": "slinger_oval",
@@ -4276,14 +4288,38 @@
     {
       "id": "sochi",
       "config": null,
-      "lengthM": 2309.3,
+      "lengthM": 2308.6,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/sochi.json",
-      "sha256": "03e51e2986fbf1967a07458b4dd923556d618091cb15976b25ea366b51cf6f9f"
+      "sha256": "fb5d988460d4d6a39d723f149d990557de88a86c8a59a401e2519fcbb5a0779c"
+    },
+    {
+      "id": "sonoma_2025_irl05",
+      "config": "Indycar 2005-2007",
+      "lengthM": 3772.5,
+      "closed": true,
+      "points": 256,
+      "pit": true,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/sonoma_2025_irl05.json",
+      "sha256": "6f23a74a5734494f6e42538fcf59d72b483826a30c437cd837ecca54f0ac20b6"
+    },
+    {
+      "id": "sonoma_2025_oval",
+      "config": "Oval",
+      "lengthM": 252.9,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/sonoma_2025_oval.json",
+      "sha256": "a1f09c5ba34921bbaec377b00aa29604e96fb48909c21a54684cbbc884816e7a"
     },
     {
       "id": "sonoma_cup",
@@ -4292,10 +4328,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/sonoma_cup.json",
-      "sha256": "882c21bb993fa84ee5cbb7e993023dceabcec1e84d79fc983ae3d543334e14fd"
+      "sha256": "953bf1b67295a7d61f44ddeb1004a39236c11bbceba63645a78930189894cc46"
     },
     {
       "id": "sonoma_indycar",
@@ -4304,10 +4340,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/sonoma_indycar.json",
-      "sha256": "936b4927a52d1a5fe4ade0e09c9612686142468293f450987dd02bc59b15b9d7"
+      "sha256": "066a852d89482f3e51892648e2d917eb282b28368a61c948d276701b889d2149"
     },
     {
       "id": "sonoma_irl",
@@ -4316,10 +4352,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/sonoma_irl.json",
-      "sha256": "c0c7f54f064461088b95a7b43cf1c4b8de0823ef367c0a307fe797d800c3865b"
+      "sha256": "f489fe6c18c24e7cff34b7bd71ff42f2320ea4ea37f0a43eef8101707eaf58f7"
     },
     {
       "id": "sonoma_irl2",
@@ -4328,10 +4364,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/sonoma_irl2.json",
-      "sha256": "eee947af07c560efd9c1828357d3e84829b65f147b92cf3480355250753d2e44"
+      "sha256": "c5b16709f9b6a236ebd41d1193d9f24b72f007e849de7978d21789455bce7308"
     },
     {
       "id": "sonoma_long",
@@ -4340,10 +4376,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/sonoma_long.json",
-      "sha256": "8f75ae895ebc8efe479299e7453ba7231d100e7a7402bd8f3dd5fb0c75b613c4"
+      "sha256": "6258eecba288d2a90ce86fa27ac7f702794b97c051d377ba2ddecea48b190c2a"
     },
     {
       "id": "sonoma_rallycross",
@@ -4355,7 +4391,7 @@
       "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/sonoma_rallycross.json",
-      "sha256": "1a83d31fbbd96231a7a583e07e31f5af7be600b590ce2efd3c83e300093dff0a"
+      "sha256": "bfd1249e4ae49ee85f495b0f1b52ad9bff1ead9d5c8e656d712806d2bd46961d"
     },
     {
       "id": "southboston",
@@ -4526,28 +4562,16 @@
       "sha256": "9c3b7f71219bf02d31c57a3da388614912a069681ded04e6dc73a22d9265b778"
     },
     {
-      "id": "stafford_short",
-      "config": null,
-      "lengthM": 822.9,
-      "closed": true,
-      "points": 256,
-      "pit": false,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/stafford_short.json",
-      "sha256": "0dd22ba85d9ae06860e4d13720a693931d7c6c896b184b5142d8e5214b26563a"
-    },
-    {
       "id": "sugo",
       "config": null,
-      "lengthM": 3578.7,
+      "lengthM": 3577.9,
       "closed": true,
       "points": 256,
       "pit": false,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/sugo.json",
-      "sha256": "2671d3b7a5847d72fd85ba6a971971550b24f03d721b9f4724ecf2fe97252227"
+      "sha256": "736f09d8793cf10ea9d8bba1b2c2c2ca3145a5a1c0085881c1c88e186cf3e962"
     },
     {
       "id": "summit_jefferson",
@@ -4648,14 +4672,14 @@
     {
       "id": "suzuka_short",
       "config": null,
-      "lengthM": 2241.4,
+      "lengthM": 2241.1,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/suzuka_short.json",
-      "sha256": "1e2263fd0997c6aa24bd289edcb5eefae0f393af0a392eac77d295774d905942"
+      "sha256": "779ba601dd8f8c5fd01fa9d6aeebe88a7a4ed512ee784644462d62e49dacbf67"
     },
     {
       "id": "suzuka_west",
@@ -4792,14 +4816,26 @@
     {
       "id": "texas_short",
       "config": "COTA",
-      "lengthM": 3980.1,
+      "lengthM": 3979.2,
       "closed": true,
       "points": 256,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/texas_short.json",
-      "sha256": "6c5a70c6a2d25842cb2eac98b9f7842f303806cd6648c497b15ade44e1c06895"
+      "sha256": "c39a493805fcc70281095f60ce1c279372b0a2043abaadd9b5280e442b9ea208"
+    },
+    {
+      "id": "thebend_sprint",
+      "config": "Sprint Circuit",
+      "lengthM": 2789.8,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/thebend_sprint.json",
+      "sha256": "465373c181a8c75430ab2768ddcef40b4f2d83d819a250fad69ead99d32c0559"
     },
     {
       "id": "thompson",
@@ -4811,7 +4847,19 @@
       "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/thompson.json",
-      "sha256": "38e1ad97f36120326b3a870334183d6dd23189437b35757cf5d5d8bad6b313fa"
+      "sha256": "da11696f3f7fd8f11f6dfce29f613d9749ebeb5712bf1f22c40ba9691a54188c"
+    },
+    {
+      "id": "thruxton",
+      "config": null,
+      "lengthM": 3763.5,
+      "closed": true,
+      "points": 256,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/thruxton.json",
+      "sha256": "8918cedf1ac01f360048af1d3beaba1936a89cb044fd63c7301ac9d5f04b2d53"
     },
     {
       "id": "tsukuba_1kchicane",
@@ -5084,10 +5132,10 @@
       "closed": true,
       "points": 331,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/virginia_east.json",
-      "sha256": "fc1b7956b6af1f17b3be9b34b678e709dfa55382e4f43980f15c5f808eaae310"
+      "sha256": "956ffca5b53d4334d98369f5f46692379ab49e2d5cb1c3cc3550b6709f00936f"
     },
     {
       "id": "virginia_full",
@@ -5096,10 +5144,10 @@
       "closed": true,
       "points": 262,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/virginia_full.json",
-      "sha256": "730eeba6bee05135d61228d3d3a9d1fa5540cf4434fcd7d8c04acc0640eb61a3"
+      "sha256": "4e21ffb3d524194c3974f248aca1bd95ef01e8be79924c9eedd7b6a8b668c6df"
     },
     {
       "id": "virginia_north",
@@ -5108,46 +5156,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/virginia_north.json",
-      "sha256": "3962b931eaf858b972836f175ca716d30f3d9edb8b03c3d1079fe0846d49c972"
-    },
-    {
-      "id": "virginia_patriot",
-      "config": null,
-      "lengthM": 1569,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/virginia_patriot.json",
-      "sha256": "6ee42e4c52c14e0148eaf27f905e586aec7507a48a1a2860e6d7d18680208c87"
-    },
-    {
-      "id": "virginia_patriot_rev",
-      "config": null,
-      "lengthM": 1569.6,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/virginia_patriot_rev.json",
-      "sha256": "f52f9b692264897e6b4c933a90676d47ef1e0902beb1dcfe2c997b615a957631"
-    },
-    {
-      "id": "virginia_patriot_reverse",
-      "config": "Reverse",
-      "lengthM": 1569,
-      "closed": true,
-      "points": 256,
-      "pit": true,
-      "check": "unchecked",
-      "source": "SIMRacingApps",
-      "file": "layouts/virginia_patriot_reverse.json",
-      "sha256": "c1cbdb81cc7ba897b10762a1aa5d9e5031cd923f61277e8da01f105d1b9305f0"
+      "sha256": "cc4b658541d1c920e91e714865cf4fd910d5df74d89886e4f328f1f2a0ef7987"
     },
     {
       "id": "virginia_south",
@@ -5156,10 +5168,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/virginia_south.json",
-      "sha256": "16e63e80ff65e89e6f35074da8f8e96b6fb0857eee048ad398b3b213eb7d0a15"
+      "sha256": "7afe16d756bcf2f85648992d7410856b07117c2c23f5d95c500dd01dc3f8132c"
     },
     {
       "id": "virginia_west",
@@ -5168,10 +5180,10 @@
       "closed": true,
       "points": 323,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/virginia_west.json",
-      "sha256": "63780937adf7a6f04d9633ba236b936a340081bf65d8c0bc18af6f9d8e9c77bf"
+      "sha256": "717a4cc6a4b8d0b875b588125fffdc4a07f0d493abb220040544a3a2f1323468"
     },
     {
       "id": "volusia",
@@ -5240,10 +5252,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/watkinsglen_classic.json",
-      "sha256": "1381f1368107fa588851df89104164d9a2b486ce559b15fc0864a3985b159e05"
+      "sha256": "5fe2372dd58dce6445de5141a58df14f27eae41c6c165b5564142de538a9a895"
     },
     {
       "id": "watkinsglen_cupcircuit",
@@ -5252,10 +5264,10 @@
       "closed": true,
       "points": 256,
       "pit": false,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/watkinsglen_cupcircuit.json",
-      "sha256": "2a116f6a0325746ef392e83a32047ee18624f624a2d1251a2f8ae8511bae7f00"
+      "sha256": "5d519b51f9e8219fbc7909dd21bbfd9474adcedb0cdcc461c79bd1e388f32451"
     },
     {
       "id": "watkinsglen_fullcourse",
@@ -5264,10 +5276,10 @@
       "closed": true,
       "points": 272,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/watkinsglen_fullcourse.json",
-      "sha256": "685ba9609bdabf5970a4ea281b0673409ea0c9f19aa35a2500ff3996a00abe4f"
+      "sha256": "16feeea6351a37d989016e4ff9530beee25e387466305e4731178afb7177fdbc"
     },
     {
       "id": "watkinsglen_fullnoloop",
@@ -5276,10 +5288,10 @@
       "closed": true,
       "points": 271,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/watkinsglen_fullnoloop.json",
-      "sha256": "e99efa92639605e492336355fb9ea278da668d69c37003c4a3a1228ac0238d9d"
+      "sha256": "331194b1f1081eaf1f7c9c15dd7bbc4946f4cd76ec3b153f9b5b4eaaedb6d890"
     },
     {
       "id": "weedsport",
@@ -5368,14 +5380,14 @@
     {
       "id": "yas_marina",
       "config": null,
-      "lengthM": 5287,
+      "lengthM": 5285.4,
       "closed": true,
       "points": 265,
       "pit": true,
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/yas_marina.json",
-      "sha256": "37ca3ae51cef3fc23b7047f685587d696195e99f27a0be1c2f172892f904336f"
+      "sha256": "9c8b203815c26deaad6f1f56b2ef5d289ee134d8cda65a0a5c972cc18643c889"
     },
     {
       "id": "zandvoort_2023_gp",
@@ -5432,10 +5444,10 @@
       "closed": true,
       "points": 256,
       "pit": true,
-      "check": "unchecked",
+      "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/zandvoort_2023_national.json",
-      "sha256": "a40b6f2776a83a29fc9d37a4ddea97cdda037e48311064d459a1e80ae59f65f0"
+      "sha256": "b730d9e31044b245f82c65a8475cd05fe7fd4963dc65aeb527ecd3271986430f"
     },
     {
       "id": "zandvoort_2023_oostelijk",

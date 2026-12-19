@@ -40,7 +40,7 @@
     "sha256": "75e6a056d796e400b118849e6279af270c7066bdd8226a24d47a4480bed1822c",
     "smoothing": "centripetal-catmull-rom",
     "correction": null,
-    "check": "unchecked",
+    "check": "checked",
     "rotationSource": "computed"
   }
 }

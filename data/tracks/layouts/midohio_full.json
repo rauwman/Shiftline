@@ -41,7 +41,7 @@
     "sha256": "ab60672f9447828150a6e2a50c2ef005acc85cae279dce4c0e2efae7e34a4cb1",
     "smoothing": "none",
     "correction": null,
-    "check": "unchecked",
+    "check": "checked",
     "rotationSource": "computed"
   }
 }
