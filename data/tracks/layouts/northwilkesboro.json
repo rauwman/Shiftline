@@ -6,7 +6,8 @@
   "match": {
     "iracing": {
       "trackNames": [
-        "northwilkesboro"
+        "northwilkesboro",
+        "northwilkesboro_2025"
       ],
       "trackIds": []
     },

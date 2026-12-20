@@ -3539,7 +3539,7 @@
       "check": "checked",
       "source": "SIMRacingApps",
       "file": "layouts/northwilkesboro.json",
-      "sha256": "b17f2ac304a063a8826c902da92852678ca1992445404896cf1b1510cad376ae"
+      "sha256": "bb00554be5505aceb89377b16d2fe0349650d4534feb5e1ddfd70c5597274ad0"
     },
     {
       "id": "nurburgring_combined",
@@ -5028,6 +5028,18 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/stafford_oval.json",
       "sha256": "2dd14cbda9714b09d932f4aede6b12c012628b2dcd5394cb74c160fbeee570dd"
+    },
+    {
+      "id": "stpete",
+      "config": "of Saint Raceway",
+      "lengthM": 2901.6,
+      "closed": true,
+      "points": 580,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/stpete.json",
+      "sha256": "596ece736cf325e6cab27a5f0debf32756e0e44af43a6d37bb20afc53a0afced"
     },
     {
       "id": "sugo",
