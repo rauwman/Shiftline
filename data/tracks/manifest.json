@@ -323,7 +323,7 @@
       "check": "corrected",
       "source": "OpenStreetMap",
       "file": "osm/layouts/bahrain_outer.json",
-      "sha256": "58cf4ec4b64594411124d1e57f1ec106b6099b54b4443f030ebb49512371d2b8"
+      "sha256": "c71dcf6f5fc3ee88adce73f71af96b09bdbda985c06808509ad8477ea1ab3963"
     },
     {
       "id": "bahrain_paddock",
@@ -4428,18 +4428,6 @@
       "source": "OpenStreetMap",
       "file": "osm/layouts/sachsenring.json",
       "sha256": "5644fefd8f76240e92e3a6d200958082196b3660d818ea4346b75e98f5805acd"
-    },
-    {
-      "id": "sakhir_short",
-      "config": "Bahrain Grand Prix",
-      "lengthM": 5419.7,
-      "closed": true,
-      "points": 1084,
-      "pit": false,
-      "check": "corrected",
-      "source": "OpenStreetMap",
-      "file": "osm/layouts/sakhir_short.json",
-      "sha256": "c8448bae542a3c3a7b96c40263516d49f9914f97bd890a22a896df0541a97a4f"
     },
     {
       "id": "sandown",

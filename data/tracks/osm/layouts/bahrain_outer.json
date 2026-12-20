@@ -9,7 +9,10 @@
       "trackIds": []
     },
     "simhub": {
-      "trackCodes": []
+      "trackCodes": [
+        "f12024/sakhir short",
+        "f12025/sakhir short"
+      ]
     }
   },
   "center": [
