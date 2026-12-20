@@ -113,20 +113,14 @@ namespace Shiftline.Plugin
             look.RoadGap = look.Thickness * 2 + 2;
             look.StripWidth = look.PlayerRadius * 2 + 8;
 
-            // with track shapes on, a track without a shape gets a ring of the track size (it takes the same place as a map)
-            // an open track without a shape (a rally stage: SimHub's map does not come back to its start) gets a line of the track size
-            bool openLine = open && look.ShapesOn;
-            look.Ring = !openLine && (options.Ring || look.ShapesOn);
-            if (openLine)
-            {
-                look.Length = look.TrackSize;
-            }
+            // with track shapes on, a track without any map gets the drawing chosen for circuits or for stages (an open track)
+            look.Ring = look.ShapesOn ? options.Get(open ? "StageShape" : "CircuitShape") == "Ring" : options.Ring;
 
             look.AlongPad = EdgeMargin + look.Reach;
             look.CrossCentre = EdgeMargin + look.Reach;
             if (look.Ring)
             {
-                int ringSize = look.ShapesOn ? look.TrackSize : options.RingSize;
+                int ringSize = options.RingSize;
                 double side = ringSize + 2 * look.AlongPad;
                 look.RingRadius = ringSize / 2.0;
                 look.RingCentre = new Point(side / 2, side / 2);

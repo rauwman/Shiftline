@@ -42,20 +42,9 @@ namespace Shiftline.Plugin
         private const int Samples = 200;
         private const double MaxFit = 0.06;             // a worse fit means: SimHub's map is another layout
         private const double ReverseGain = 0.8;         // the reversed direction must fit this much better than the normal one
-        private const double OpenGap = 0.05;            // start and end of SimHub's line further apart than this part of its length: not a circuit
         private static readonly TimeSpan Recheck = TimeSpan.FromSeconds(15);
         private static readonly object Gate = new object();
         private static readonly Dictionary<string, Entry> Entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, OpenEntry> OpenEntries = new Dictionary<string, OpenEntry>(StringComparer.Ordinal);
-
-        private sealed class OpenEntry
-        {
-            public volatile bool Open;
-            public string File = string.Empty;
-            public DateTime FileTime;
-            public DateTime Checked;
-            public bool Busy;
-        }
 
         private sealed class Entry
         {
@@ -75,13 +64,13 @@ namespace Shiftline.Plugin
             }
 
             string game = snapshot.Game ?? string.Empty;
-            string code = SimHubCode(snapshot);
-            if (game.Length == 0 || code.Length == 0)
+            string[] codes = SimHubCodes(snapshot);
+            if (game.Length == 0 || codes.Length == 0)
             {
                 return TrackAlignmentResult.None;
             }
 
-            string key = game + "/" + code + "/" + layout.Id;
+            string key = game + "/" + string.Join("/", codes) + "/" + layout.Id;
             Entry entry;
             lock (Gate)
             {
@@ -101,125 +90,37 @@ namespace Shiftline.Plugin
             }
 
             double length = snapshot.TrackLengthM;
-            Task.Run(() => Work(entry, game, code, length, layout));
+            Task.Run(() => Work(entry, game, codes, length, layout));
             return entry.Result;
         }
 
         /// <summary>
-        /// True when SimHub's map of the running track does not come back to its start (a rally stage, point to point): the Track Map
-        /// then draws a line, not a ring. False for a circuit and while there is no map yet. Worked out in the background.
+        /// The names SimHub may have given the track's map file, the likeliest first: the track code, then the track id with the
+        /// layout (DiRT Rally 2.0: the code is the stage's name, the file is named after the id), for iRacing
+        /// "&lt;track&gt;-&lt;config&gt;". Empty without a track.
         /// </summary>
-        public static bool IsOpenTrack(StandingsSnapshot snapshot)
-        {
-            if (snapshot == null || !snapshot.HasData || snapshot.IsSample)
-            {
-                return false;
-            }
-
-            string game = snapshot.Game ?? string.Empty;
-            string code = SimHubCode(snapshot);
-            if (game.Length == 0 || code.Length == 0)
-            {
-                return false;
-            }
-
-            string key = game + "/" + code;
-            OpenEntry entry;
-            lock (Gate)
-            {
-                if (!OpenEntries.TryGetValue(key, out entry))
-                {
-                    entry = new OpenEntry();
-                    OpenEntries[key] = entry;
-                }
-
-                if (entry.Busy || DateTime.UtcNow - entry.Checked < Recheck)
-                {
-                    return entry.Open;
-                }
-
-                entry.Busy = true;
-                entry.Checked = DateTime.UtcNow;
-            }
-
-            double length = snapshot.TrackLengthM;
-            Task.Run(() => OpenWork(entry, game, code, length));
-            return entry.Open;
-        }
-
-        private static void OpenWork(OpenEntry entry, string game, string code, double length)
-        {
-            try
-            {
-                string source;
-                string file = FindMap(game, code, length, out source);
-                if (file == null)
-                {
-                    entry.Open = false;
-                    return;
-                }
-
-                DateTime time = System.IO.File.GetLastWriteTimeUtc(file);
-                if (file == entry.File && time == entry.FileTime)
-                {
-                    return;     // the same map as before
-                }
-
-                entry.Open = MapIsOpen(ReadMap(file));
-                entry.File = file;
-                entry.FileTime = time;
-            }
-            catch (Exception ex)
-            {
-                entry.Open = false;
-                PluginLog.Info("Track Map: SimHub map for " + code + " could not be read: " + ex.Message);
-            }
-            finally
-            {
-                entry.Busy = false;
-            }
-        }
-
-        /// <summary>The line's first and last point lie further apart than OpenGap of its length.</summary>
-        private static bool MapIsOpen(List<double[]> map)
-        {
-            if (map.Count < 50)
-            {
-                return false;
-            }
-
-            map.Sort((a, b) => a[0].CompareTo(b[0]));
-            double along = 0;
-            for (int i = 1; i < map.Count; i++)
-            {
-                along += Math.Sqrt(Math.Pow(map[i][1] - map[i - 1][1], 2) + Math.Pow(map[i][2] - map[i - 1][2], 2));
-            }
-
-            double[] first = map[0];
-            double[] last = map[map.Count - 1];
-            double gap = Math.Sqrt(Math.Pow(first[1] - last[1], 2) + Math.Pow(first[2] - last[2], 2));
-            return along > 0 && gap > OpenGap * along;
-        }
-
-        /// <summary>The name SimHub gives the track's map file: the Track code, for iRacing "&lt;track&gt;-&lt;config&gt;".</summary>
-        public static string SimHubCode(StandingsSnapshot snapshot)
+        public static string[] SimHubCodes(StandingsSnapshot snapshot)
         {
             if (string.Equals(snapshot.Game, "IRacing", StringComparison.OrdinalIgnoreCase))
             {
                 string name = (snapshot.TrackName ?? string.Empty).Trim();
                 string config = (snapshot.TrackConfig ?? string.Empty).Trim();
-                return config.Length == 0 ? name : name + "-" + config;
+                return name.Length == 0 ? new string[0] : new[] { config.Length == 0 ? name : name + "-" + config };
             }
 
-            return (snapshot.TrackCode ?? string.Empty).Trim();
+            return new[] { snapshot.TrackCode, snapshot.TrackIdWithConfig }
+                .Select(c => (c ?? string.Empty).Trim())
+                .Where(c => c.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
         }
 
-        private static void Work(Entry entry, string game, string code, double length, TrackLayout layout)
+        private static void Work(Entry entry, string game, string[] codes, double length, TrackLayout layout)
         {
             try
             {
                 string source;
-                string file = FindMap(game, code, length, out source);
+                string file = FindMap(game, codes, length, out source);
                 if (file == null)
                 {
                     entry.Result = new TrackAlignmentResult { State = "none" };
@@ -242,7 +143,7 @@ namespace Shiftline.Plugin
             catch (Exception ex)
             {
                 entry.Result = new TrackAlignmentResult { State = "none" };
-                PluginLog.Info("Track Map: SimHub map for " + code + " could not be read: " + ex.Message);
+                PluginLog.Info("Track Map: SimHub map for " + codes[0] + " could not be read: " + ex.Message);
             }
             finally
             {
@@ -251,18 +152,29 @@ namespace Shiftline.Plugin
         }
 
         /// <summary>SimHub's own recording first, otherwise the cloud map whose length is closest to the game's.</summary>
-        private static string FindMap(string game, string code, double length, out string source)
+        private static string FindMap(string game, string[] codes, double length, out string source)
         {
-            string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "PluginsData", game);
-            string own = Path.Combine(folder, "MapRecords", code + ".shtl");
-            if (System.IO.File.Exists(own))
-            {
-                source = "own record";
-                return own;
-            }
+            string own = OwnMap(game, codes);
+            source = own != null ? "own record" : "cloud";
+            return own ?? CloudMap(game, codes, length);
+        }
 
-            source = "cloud";
-            string cloud = Path.Combine(folder, "MapRecordsCloud");
+        /// <summary>The map SimHub recorded itself, null without one.</summary>
+        internal static string OwnMap(string game, string[] codes)
+        {
+            string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "PluginsData", game, "MapRecords");
+            return codes.Select(c => Path.Combine(folder, c + ".shtl")).FirstOrDefault(f => System.IO.File.Exists(f));
+        }
+
+        /// <summary>The map SimHub downloaded from its cloud whose length is closest to the game's, null without one.</summary>
+        internal static string CloudMap(string game, string[] codes, double length)
+        {
+            return codes.Select(c => CloudMap(game, c, length)).FirstOrDefault(f => f != null);
+        }
+
+        private static string CloudMap(string game, string code, double length)
+        {
+            string cloud = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "PluginsData", game, "MapRecordsCloud");
             if (!Directory.Exists(cloud))
             {
                 return null;
@@ -296,7 +208,7 @@ namespace Shiftline.Plugin
         }
 
         /// <summary>The map's points: game LapDistPct with the position in the game world (x and z, the ground plane).</summary>
-        private static List<double[]> ReadMap(string path)
+        internal static List<double[]> ReadMap(string path)
         {
             byte[] raw = System.IO.File.ReadAllBytes(path);
             Stream stream = new MemoryStream(raw);
@@ -413,7 +325,7 @@ namespace Shiftline.Plugin
             return bestFit;
         }
 
-        private static Vector Interpolate(List<double[]> map, double p)
+        internal static Vector Interpolate(List<double[]> map, double p)
         {
             int hi = map.FindIndex(m => m[0] >= p);
             double[] b = hi < 0 ? map[0] : map[hi];

@@ -166,12 +166,17 @@ namespace Shiftline.Plugin
         {
             TrackMapOptions options = TrackMapOptions.Load();
             bool shapes = options.TrackShapes;
-            bool ring = options.Ring || shapes;     // with track shapes on, a track without a shape is a ring of the track size
+            // with track shapes on, the ring and the line are the drawings for tracks without a map: either can be needed
+            bool ring = shapes ? options.Get("CircuitShape") == "Ring" || options.Get("StageShape") == "Ring" : options.Ring;
+            bool line = shapes ? options.Get("CircuitShape") == "Line" || options.Get("StageShape") == "Line" : !options.Ring;
+            SetRowEnabled("SimHubMap", shapes);
+            SetRowEnabled("CircuitShape", shapes);
+            SetRowEnabled("StageShape", shapes);
             SetRowEnabled("Shape", !shapes);
-            SetRowEnabled("Orientation", !ring);
-            SetRowEnabled("Length", !ring);
-            SetRowEnabled("Range", !ring && options.Centred);
-            SetRowEnabled("RingSize", ring && !shapes);
+            SetRowEnabled("Orientation", line);
+            SetRowEnabled("Length", line);
+            SetRowEnabled("Range", line && options.Centred);
+            SetRowEnabled("RingSize", ring);
             SetRowEnabled("StartAt", ring && !options.Centred);
             SetRowEnabled("Direction", ring);
             SetRowEnabled("Thickness", options.Get("LineStyle") != "Strip");
@@ -503,7 +508,14 @@ namespace Shiftline.Plugin
             text.AppendLine("Match key".PadRight(24) + (match.Key.Length == 0 ? "-" : match.Key));
             if (match.Layout == null)
             {
-                text.AppendLine("Track shape".PadRight(24) + "none, shown as " + (TrackMapOptions.Load().Ring ? "a ring" : "a line"));
+                TrackMapOptions options = TrackMapOptions.Load();
+                bool open;
+                TrackLayout fallback = TrackMapTracks.LayoutFor(snapshot, options.SimHubMap, out open);
+                bool ring = options.TrackShapes ? options.Get(open ? "StageShape" : "CircuitShape") == "Ring" : options.Ring;
+                SimHubMapResult map = SimHubMaps.For(snapshot);
+                text.AppendLine("Track shape".PadRight(24) + "none, shown as " + (options.TrackShapes && fallback != null ? "SimHub's map" : ring ? "a ring" : "a line"));
+                text.AppendLine("SimHub map".PadRight(24) + (map.State == "looking" ? "looking ..." : map.Layout == null ? "none"
+                    : map.Source + " (" + System.IO.Path.GetFileName(map.File) + ")" + (map.Layout.Closed ? string.Empty : ", open track")));
                 return;
             }
 

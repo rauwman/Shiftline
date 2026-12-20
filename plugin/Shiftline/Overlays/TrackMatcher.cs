@@ -287,6 +287,24 @@ namespace Shiftline.Plugin
             return Live(snapshot);
         }
 
+        /// <summary>
+        /// What the map draws: our shape of the track, else SimHub's map (when switched on), else null. "open": the track does not
+        /// come back to its start (a rally stage), it decides between the two fallback drawings when there is no line at all.
+        /// </summary>
+        public static TrackLayout LayoutFor(StandingsSnapshot snapshot, bool useSimHub, out bool open)
+        {
+            open = false;
+            TrackLayout layout = For(snapshot).Layout;
+            if (layout != null || !TrackLibrary.IsReady || snapshot == null || snapshot.IsSample || !snapshot.HasData)
+            {
+                return layout;
+            }
+
+            SimHubMapResult map = SimHubMaps.For(snapshot);
+            open = map.Layout != null ? !map.Layout.Closed : SimHubMaps.IsStageGame(snapshot.Game);
+            return useSimHub ? map.Layout : null;
+        }
+
         public static TrackMatch Live(StandingsSnapshot snapshot)
         {
             if (!TrackLibrary.IsReady || snapshot == null || !snapshot.HasData)

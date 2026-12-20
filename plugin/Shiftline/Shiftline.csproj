@@ -161,6 +161,7 @@
     <Compile Include="Overlays\OverlaySettings.cs" />
     <Compile Include="Overlays\RateClock.cs" />
     <Compile Include="Overlays\SessionTracker.cs" />
+    <Compile Include="Overlays\SimHubMaps.cs" />
     <Compile Include="Overlays\SimHubReader.cs" />
     <Compile Include="Overlays\StandingsModel.cs" />
     <Compile Include="OverlaySettingsPage.xaml.cs">

@@ -112,7 +112,7 @@ namespace Shiftline.Plugin
                     continue;       // a car the standings have not seen yet: it joins with the next standings update
                 }
 
-                pct[id] = o.TrackPositionPercent ?? -1;
+                pct[id] = SimHubReader.PctOf(o, status);
                 pit[id] = o.IsCarInPitLane || o.IsCarInPit;
             }
 

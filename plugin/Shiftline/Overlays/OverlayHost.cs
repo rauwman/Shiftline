@@ -796,14 +796,15 @@ namespace Shiftline.Plugin
             bool right = left + width / 2 > area.Left + area.Width / 2;
             bool bottom = top + height / 2 > area.Top + area.Height / 2;
             _trackWindow.SetFixedSize(size);
+            // the kept edge stays on the screen: a window that reached past it would otherwise move onto the next screen
             if (right)
             {
-                _trackWindow.Left = left + width - size.Width;
+                _trackWindow.Left = Math.Max(area.Left, Math.Min(left + width, area.Right) - size.Width);
             }
 
             if (bottom)
             {
-                _trackWindow.Top = top + height - size.Height;
+                _trackWindow.Top = Math.Max(area.Top, Math.Min(top + height, area.Bottom) - size.Height);
             }
 
             if (right || bottom)
@@ -835,7 +836,7 @@ namespace Shiftline.Plugin
             {
                 _trackLengthAtStart = current.SizeOf(_trackView.SizeKey);
                 System.Windows.Size size = _trackView.DesignSize;
-                _trackExtentAtStart = current.Vertical && !current.Ring ? size.Height : size.Width;
+                _trackExtentAtStart = !_trackView.IsTrack && _trackView.Vertical && !_trackView.Ring ? size.Height : size.Width;
             }
 
             double length = alongTheLine ? _trackLengthAtStart + (factor - 1) * _trackExtentAtStart : _trackLengthAtStart * factor;

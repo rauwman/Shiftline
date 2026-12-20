@@ -465,6 +465,9 @@
         if (L.startLine !== 'Off') {
             if (L.mode === 'shape') {
                 startLine(wrap(offset), now);
+                if (!L.closed) {
+                    startLine(1, now);      // a stage: the finish at its end
+                }
             } else if (L.mode === 'ring') {
                 startLine(ringAngle(0, playerPct, centred), now);
             } else if (centred) {
@@ -483,7 +486,9 @@
             const pct = shown(car, now);
             let at;
             if (L.mode === 'shape') {
-                const onShape = wrap(reverse ? offset - pct : pct + offset);
+                // on a stage the finish stays at the end instead of wrapping round to the start
+                const along = reverse ? offset - pct : pct + offset;
+                const onShape = L.closed ? wrap(along) : Math.max(0, Math.min(1, along));
                 at = (car.inPit && pitAt(onShape)) || shapeAt(onShape);
                 if (view) {
                     at = view(at[0], at[1]);

@@ -187,7 +187,7 @@ namespace Shiftline.Plugin
         private const double UnixEpochSeconds = 62135596800;    // DateTime ticks start at year 1, the page's clock at 1970
         private TrackMapOptions _options;
         private TrackLayout _layout;
-        private bool _open;             // no shape and SimHub's map does not come back to its start: a line instead of a ring
+        private bool _open;             // the track does not come back to its start (a rally stage): without a shape the stage drawing, not the circuit one
         private TrackMapLook _look;
         private IHtmlSurface _window;
         private string _layoutJson;
@@ -234,7 +234,7 @@ namespace Shiftline.Plugin
 
         public string SizeKey
         {
-            get { return _look.Shape != null || _look.ShapesOn ? "TrackSize" : _look.Ring ? "RingSize" : "Length"; }
+            get { return _look.Shape != null ? "TrackSize" : _look.Ring ? "RingSize" : "Length"; }
         }
 
         public int TalkingCarIdx
@@ -301,8 +301,8 @@ namespace Shiftline.Plugin
             }
 
             _snapshot = next;
-            TrackLayout layout = _look.ShapesOn ? TrackMapTracks.For(_snapshot).Layout : null;
-            bool open = layout == null && _look.ShapesOn && TrackAlignment.IsOpenTrack(_snapshot);
+            bool open = false;
+            TrackLayout layout = _look.ShapesOn ? TrackMapTracks.LayoutFor(_snapshot, _options.SimHubMap, out open) : null;
             if (!ReferenceEquals(layout, _layout) || open != _open)
             {
                 _layout = layout;
@@ -315,7 +315,8 @@ namespace Shiftline.Plugin
                 }
             }
 
-            TrackAlignmentResult alignment = _look.Shape != null ? TrackAlignment.For(_snapshot, _layout) : TrackAlignmentResult.None;
+            // SimHub's own map is in the game's lap already
+            TrackAlignmentResult alignment = _look.Shape != null && _layout.Source != SimHubMaps.SourceName ? TrackAlignment.For(_snapshot, _layout) : TrackAlignmentResult.None;
             _startOffset = alignment.Usable ? alignment.Offset : 0;
             _startReverse = alignment.Usable && alignment.Reverse;
             SendCars();

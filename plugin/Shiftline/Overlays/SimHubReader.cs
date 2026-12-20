@@ -83,7 +83,7 @@ namespace Shiftline.Plugin
                     License = o.LicenceString ?? string.Empty,
                     Make = CarMakes.CodeFor(o.CarName),
                     LapsCompleted = Math.Max(0, (o.CurrentLap ?? 1) - 1),
-                    LapDistPct = o.TrackPositionPercent ?? -1,
+                    LapDistPct = PctOf(o, status),
                     LastLap = Seconds(o.LastLapTime),
                     BestLap = Seconds(o.BestLapTime),
                     OnPitRoad = o.IsCarInPitLane || o.IsCarInPit,
@@ -119,6 +119,7 @@ namespace Shiftline.Plugin
                 TrackName = status.TrackId ?? string.Empty,
                 TrackConfig = status.TrackConfig ?? string.Empty,
                 TrackCode = status.TrackCode ?? string.Empty,
+                TrackIdWithConfig = status.TrackIdWithConfig ?? string.Empty,
                 TrackLengthM = status.TrackLength > 0 ? status.TrackLength : double.NaN,
                 SessionType = sessionType,
                 CarName = playerCar,
@@ -164,6 +165,21 @@ namespace Shiftline.Plugin
             }
 
             return id;
+        }
+
+        /// <summary>
+        /// Where a car is on the lap, -1 when unknown. Some games (DiRT Rally 2.0) leave it out of the opponent list; for the
+        /// player SimHub's own value is used then.
+        /// </summary>
+        internal static double PctOf(Opponent o, StatusDataBase status)
+        {
+            if (o.TrackPositionPercent.HasValue)
+            {
+                return o.TrackPositionPercent.Value;
+            }
+
+            double own = status.TrackPositionPercent;
+            return o.IsPlayer && own >= 0 && own <= 1 ? own : -1;
         }
 
         private static double Seconds(TimeSpan time)
