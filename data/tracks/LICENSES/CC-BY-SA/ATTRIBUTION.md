@@ -7,14 +7,14 @@ adapted version that is made public has to be offered under the same licence as 
 Layouts marked "not compared with a map" are the exception: OpenStreetMap has no circuit there.
 
 Where a map made from one of these layouts is shown, the credit of the layout has to be visible.
-A start/finish or pit lane position taken from OpenStreetMap or OpenTrackData is a small extract (fewer than 100 features,
+A start/finish, pit lane or extra road position taken from OpenStreetMap or OpenTrackData is a small extract (fewer than 100 features,
 OSMF Substantial Guideline): (c) OpenStreetMap contributors, ODbL 1.0.
 
 - berlin_e_prix (Berlin E-Prix): licence CC BY-SA 4.0, modified
   drawing "Berlin Tempelhof 2020 circuit": https://commons.wikimedia.org/wiki/File:Berlin_Tempelhof_2020_circuit.svg (CC BY-SA 4.0, Mannivu)
   not compared with a map: OpenStreetMap has no circuit there; the shape was checked against a picture by the maintainer
 - california_interiora: licence CC BY-SA 3.0, modified
-  drawing "Auto Club Speedway (formerly California Speedway) - Interior Circuit": https://commons.wikimedia.org/wiki/File:Auto_Club_Speedway_(formerly_California_Speedway)_-_Interior_Circuit.svg (CC BY-SA 3.0, Will Pittenger)
+  drawing "Auto Club Speedway (formerly California Speedway) - Interior Circuit": https://commons.wikimedia.org/wiki/File:Auto_Club_Speedway_(formerly_California_Speedway)_-_Interior_Circuit.svg (CC BY-SA 3.0, Will Pittenger); parts follow SIMRacingApps
 
 Changes made by Shiftline: the drawing was laid onto the track, one line of it taken, projected to metres,
 resampled, smoothed with a centripetal Catmull-Rom spline and resampled again to evenly spaced points.
