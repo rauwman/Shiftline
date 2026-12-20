@@ -3014,6 +3014,18 @@
       "sha256": "ce3afbc8ad65ca12605ad45d9956c63056719f08dfa88df83b2be79ee22c7b6c"
     },
     {
+      "id": "milwaukee_2026_road",
+      "config": "Road",
+      "lengthM": 2873.9,
+      "closed": true,
+      "points": 575,
+      "pit": false,
+      "check": "corrected",
+      "source": "OpenStreetMap",
+      "file": "osm/layouts/milwaukee_2026_road.json",
+      "sha256": "d858c58cb7b144023b5fbe0d477e61c09f5b00ff3c9f03b595e21272eef666a9"
+    },
+    {
       "id": "misano_club",
       "config": null,
       "lengthM": 984.9,
