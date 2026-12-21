@@ -96,6 +96,7 @@ namespace Shiftline.Plugin
                 { "roadFill", look.RoadFill > 0 ? Css(look.DarkFill ? Color.FromRgb(0x0E, 0x12, 0x19) : colour, look.RoadFill) : null },
                 { "roadGap", look.RoadGap },
                 { "stripW", look.StripWidth },
+                { "stripEdge", look.StripEdge },
                 { "pitLane", Css(colour, 0x90) },
                 { "startLine", look.StartLine },
                 { "smooth", look.Smooth },

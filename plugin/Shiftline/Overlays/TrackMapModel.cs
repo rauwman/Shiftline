@@ -28,6 +28,7 @@ namespace Shiftline.Plugin
         public byte RoadFill;               // alpha of the fill between the two lines of the road, and of the strip (0: none)
         public bool DarkFill;               // the fill is dark instead of in the line colour
         public double StripWidth;
+        public bool StripEdge;              // a line around the strip, as the two lines of the road
         public bool ShapesOn;
         public bool Usual;
         public int TrackSize;
@@ -104,6 +105,7 @@ namespace Shiftline.Plugin
                 Thickness = Math.Max(1, options.GetInt("Thickness")),
                 LineColour = LineColour(options.Get("LineColour")),
                 DarkFill = options.Get("RoadFillColour") == "Dark",
+                StripEdge = options.GetBool("StripEdge"),
                 ShapesOn = options.TrackShapes,
                 Usual = options.Get("TrackOrientation") != "North",
                 TrackSize = options.SizeOf("TrackSize"),

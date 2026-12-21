@@ -183,6 +183,7 @@ namespace Shiftline.Plugin
             string style = options.Get("LineStyle");
             bool road = style == "Road" || (style == "Strip" && (shapes || options.Ring));
             SetRowEnabled("Thickness", road || style == "Line");
+            SetRowEnabled("StripEdge", style == "Strip" && line);
             SetRowEnabled("RoadFill", style != "Line");
             SetRowEnabled("RoadFillColour", style != "Line" && options.GetInt("RoadFill") > 0);
             SetRowEnabled("TrackOrientation", options.TrackShapes && !options.Follow);

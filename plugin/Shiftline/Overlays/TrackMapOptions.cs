@@ -101,6 +101,7 @@ namespace Shiftline.Plugin
                 "0", "Off", "10", "10 %", "20", "20 %", "30", "30 %", "40", "40 %", "50", "50 %"),
             new StandingsChoice("Line", "RoadFillColour", "Road fill colour (Dark keeps the road visible in front of a bright sky.)", "Dark",
                 "Dark", "Dark", "Line", "Line colour"),
+            new StandingsChoice("Line", "StripEdge", "Strip edge (A fine line around the strip, in the line colour.)", "1", OnOff),
             new StandingsChoice("Line", "LineColour", "Line colour", "White",
                 "Grey", "Grey", "White", "White", "LightBlue", "Light blue", "Orange", "Orange", "Green", "Green", "Red", "Red", "Yellow", "Yellow"),
             new StandingsChoice("Line", "StartLine", "Start/finish line", "Shiftline",

@@ -334,6 +334,11 @@
                 c.roundRect(L.alongPad - h / 2, L.cross - h / 2, L.length + h, h, Math.min(L.round, h / 2));
             }
             c.fill();
+            if (L.stripEdge) {
+                c.strokeStyle = L.road;
+                c.lineWidth = 1.5;
+                c.stroke();
+            }
         } else if (L.style === 'Road') {
             // two thin lines along the track: a wide band with its middle cut out (on a layer of its own)
             if (!roadLayer) {
