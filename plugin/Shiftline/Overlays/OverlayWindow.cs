@@ -124,14 +124,21 @@ namespace Shiftline.Plugin
         {
             _dragStartMouse = MouseOnScreen();
             _dragStartSize = new Size(Width, Height);
+            _dragStartRight = Left + Width;
+            _dragStartBottom = Top + Height;
         }
+
+        // the far edges when the pulling started: a left or top corner grip keeps them, the window grows towards the grip
+        private double _dragStartRight;
+        private double _dragStartBottom;
 
         private void ResizeCorner(Point mouse)
         {
             if (_fixedWidth)
             {
-                // Only the length changes: the owner turns the height into whole rows and sets the size itself.
-                double pulled = Math.Max(MinSize, _dragStartSize.Height + (mouse.Y - _dragStartMouse.Y));
+                // Only the length changes: the owner turns the height into whole rows and sets the size itself. No lower limit
+                // here: the owner keeps its own, and a window lower than MinSize (a horizontal line) must be able to shrink.
+                double pulled = Math.Max(1, _dragStartSize.Height + (mouse.Y - _dragStartMouse.Y));
                 Action<double> dragging = HeightDragging;
                 if (dragging != null)
                 {
@@ -181,6 +188,78 @@ namespace Shiftline.Plugin
             {
                 dragging(pulled / _dragStartSize.Width);
             }
+        }
+
+        /// <summary>A corner grip of a fixed-size window: the owner sets the new size, the corner opposite the grip stays.</summary>
+        private void ResizeFixedCorner(Point mouse)
+        {
+            bool left = _pressPart == "corner-bl" || _pressPart == "corner-tl";
+            bool top = _pressPart == "corner-tl" || _pressPart == "corner-tr";
+            double movedX = mouse.X - _dragStartMouse.X;
+            double movedY = mouse.Y - _dragStartMouse.Y;
+            Size pulled = new Size(
+                Math.Max(1, _dragStartSize.Width + (left ? -movedX : movedX)),
+                Math.Max(1, _dragStartSize.Height + (top ? -movedY : movedY)));
+            Action<Size, Size> dragging = CornerDragging;
+            if (dragging != null)
+            {
+                dragging(pulled, _dragStartSize);
+            }
+
+            KeepFarEdges();
+        }
+
+        private void EndResizeFixedCorner()
+        {
+            Action dragged = CornerDragged;
+            if (dragged != null)
+            {
+                dragged();      // the owner may snap the size once more
+            }
+
+            KeepFarEdges();
+            SavePlacement();
+        }
+
+        /// <summary>
+        /// A double click on a corner grip: the owner sets the size from before this edit mode. The opposite corner stays, as when the grip is
+        /// pulled, so a corner pulled by mistake comes back to where it was; the window is kept on its screen.
+        /// </summary>
+        private void ResetCorner(string part)
+        {
+            if (_pressing)
+            {
+                EndPress();         // the second click is over, but its release was not seen yet
+            }
+
+            Action reset = CornerReset;
+            if (!_edit || !HasCorners || !IsCorner(part) || reset == null)
+            {
+                return;
+            }
+
+            Rect area = CurrentScreen();
+            _pressPart = part;
+            BeginResize();
+            reset();
+            KeepFarEdges();
+            Left = Math.Max(area.Left, Math.Min(Left, area.Right - Width));
+            Top = Math.Max(area.Top, Math.Min(Top, area.Bottom - Height));
+            SavePlacement();
+        }
+
+        private static bool IsCorner(string part)
+        {
+            return part == "corner-br" || part == "corner-bl" || part == "corner-tr" || part == "corner-tl";
+        }
+
+        /// <summary>The corner opposite the grip stays where it was, also when the owner moved the window while sizing it.</summary>
+        private void KeepFarEdges()
+        {
+            bool left = _pressPart == "corner-bl" || _pressPart == "corner-tl";
+            bool top = _pressPart == "corner-tl" || _pressPart == "corner-tr";
+            Left = left ? _dragStartRight - Width : _dragStartRight - _dragStartSize.Width;
+            Top = top ? _dragStartBottom - Height : _dragStartBottom - _dragStartSize.Height;
         }
 
         private void EndResizeSide()
@@ -263,6 +342,23 @@ namespace Shiftline.Plugin
 
         /// <summary>After the right edge was released in fixed-size mode.</summary>
         public event Action WidthDragged;
+
+        /// <summary>
+        /// While a corner grip of a fixed-size window is pulled: the pulled size and the size at the start. The four corners
+        /// show only when the owner handles this; the corner opposite the grip stays where it is.
+        /// </summary>
+        public event Action<Size, Size> CornerDragging;
+
+        /// <summary>After a corner grip of a fixed-size window was released.</summary>
+        public event Action CornerDragged;
+
+        /// <summary>A corner grip of a fixed-size window was double-clicked: the owner sets the size from before this edit mode.</summary>
+        public event Action CornerReset;
+
+        private bool HasCorners
+        {
+            get { return _fixedWidth && CornerDragging != null; }
+        }
 
         /// <summary>
         /// Fixed size set by the owner. The width never changes by hand; the bottom edge can be pulled to make the overlay longer
@@ -560,7 +656,7 @@ namespace Shiftline.Plugin
         public void RestorePlacement()
         {
             OverlayPlacement placement = OverlaySettings.GetPlacement(_key);
-            Forms.Screen screen = placement == null ? null : Forms.Screen.AllScreens.FirstOrDefault(s => s.DeviceName == placement.Screen);
+            Forms.Screen screen = placement == null ? null : OverlayScreens.Find(placement);
             if (screen == null)
             {
                 screen = Forms.Screen.PrimaryScreen;
@@ -600,14 +696,7 @@ namespace Shiftline.Plugin
 
             Forms.Screen screen = Forms.Screen.FromHandle(_hwnd);
             Rect area = ScreenRect(screen);
-            OverlaySettings.SetPlacement(_key, new OverlayPlacement
-            {
-                Screen = screen.DeviceName,
-                X = (Left - area.Left) / area.Width,
-                Y = (Top - area.Top) / area.Height,
-                W = Width / area.Width,
-                H = Height / area.Height
-            });
+            OverlaySettings.SetPlacement(_key, OverlayScreens.Place(screen, area, new Rect(Left, Top, Width, Height)));
         }
 
         private static double Clamp01(double value)
@@ -701,6 +790,7 @@ namespace Shiftline.Plugin
                 { "on", _edit },
                 { "selected", ReferenceEquals(_selected, this) },
                 { "fixed", _fixedWidth },
+                { "corners", HasCorners },
                 { "name", Title.StartsWith("Shiftline ", StringComparison.Ordinal) ? Title.Substring(10) : Title },
             };
             Post(state.ToString(Newtonsoft.Json.Formatting.None));
@@ -815,6 +905,12 @@ namespace Shiftline.Plugin
                 return;
             }
 
+            if (type == "reset")
+            {
+                ResetCorner((string)message["part"]);
+                return;
+            }
+
             if (type == "key")
             {
                 MoveByKey(KeyOf((string)message["key"]), (bool?)message["shift"] == true);
@@ -857,7 +953,7 @@ namespace Shiftline.Plugin
                 return;
             }
 
-            _pressPart = part == "grip" || part == "side" ? part : "body";
+            _pressPart = part == "grip" || part == "side" || (IsCorner(part) && HasCorners) ? part : "body";
             if (_pressPart == "body")
             {
                 BeginMove();
@@ -887,6 +983,12 @@ namespace Shiftline.Plugin
                     case "side":
                         ResizeSide(mouse);
                         break;
+                    case "corner-br":
+                    case "corner-bl":
+                    case "corner-tr":
+                    case "corner-tl":
+                        ResizeFixedCorner(mouse);
+                        break;
                     default:
                         ResizeCorner(mouse);
                         break;
@@ -895,6 +997,11 @@ namespace Shiftline.Plugin
                 return;
             }
 
+            EndPress();
+        }
+
+        private void EndPress()
+        {
             _pressing = false;
             CompositionTarget.Rendering -= PressTick;
             switch (_pressPart)
@@ -904,6 +1011,12 @@ namespace Shiftline.Plugin
                     break;
                 case "side":
                     EndResizeSide();
+                    break;
+                case "corner-br":
+                case "corner-bl":
+                case "corner-tr":
+                case "corner-tl":
+                    EndResizeFixedCorner();
                     break;
                 default:
                     EndResizeCorner();

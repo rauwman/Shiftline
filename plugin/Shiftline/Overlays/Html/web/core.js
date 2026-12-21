@@ -51,6 +51,7 @@ const SL = (() => {
         body.classList.toggle('sl-edit', !!message.on);
         body.classList.toggle('sl-selected', !!message.selected);
         body.classList.toggle('sl-fixed', !!message.fixed);
+        body.classList.toggle('sl-corners', !!message.corners);
         if (label && message.name) {
             label.textContent = message.name;
         }
@@ -78,9 +79,21 @@ const SL = (() => {
             return;
         }
         const grip = event.target.closest('.sl-grip');
-        const part = !grip ? 'body' : grip.classList.contains('sl-grip-side') ? 'side' : 'grip';
+        // a free window has one corner, reported as "grip"; the corners of a fixed one are named
+        let part = !grip ? 'body' : grip.dataset.part;
+        if (part.startsWith('corner') && !document.body.classList.contains('sl-fixed')) {
+            part = 'grip';
+        }
         send({ type: 'press', part });
         event.preventDefault();
+    });
+
+    // Edit mode: a double click on a corner gives the overlay the size back that it had when edit mode was switched on.
+    window.addEventListener('dblclick', (event) => {
+        const grip = event.target.closest('.sl-grip-corner');
+        if (grip && document.body.classList.contains('sl-edit')) {
+            send({ type: 'reset', part: grip.dataset.part });
+        }
     });
 
     // Edit mode: the arrow keys move the selected overlay (Shift: 10 steps).
@@ -92,17 +105,23 @@ const SL = (() => {
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-        const add = (className) => {
+        const add = (className, part) => {
             const element = document.createElement('div');
             element.className = className;
+            if (part) {
+                element.dataset.part = part;
+            }
             document.body.appendChild(element);
             return element;
         };
         add('sl-edit-frame');
         label = add('sl-edit-label');
-        add('sl-grip sl-grip-corner');
-        add('sl-grip sl-grip-bottom');
-        add('sl-grip sl-grip-side');
+        add('sl-grip sl-grip-corner sl-grip-br', 'corner-br');
+        add('sl-grip sl-grip-corner sl-grip-bl', 'corner-bl');
+        add('sl-grip sl-grip-corner sl-grip-tr', 'corner-tr');
+        add('sl-grip sl-grip-corner sl-grip-tl', 'corner-tl');
+        add('sl-grip sl-grip-bottom', 'grip');
+        add('sl-grip sl-grip-side', 'side');
         requestAnimationFrame(frame);
     });
 

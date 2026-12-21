@@ -1,6 +1,8 @@
 using System;
 using System.Windows;
 using System.Windows.Threading;
+using Microsoft.Win32;
+using Newtonsoft.Json.Linq;
 
 namespace Shiftline.Plugin
 {
@@ -31,6 +33,9 @@ namespace Shiftline.Plugin
         private static long _trackSeenSequence = -1;
         private static DateTime _trackNextSample = DateTime.MinValue;
         private static bool _edit;
+        private static JObject _sizesAtEdit;            // the sizes when edit mode was switched on: a double click on a corner goes back to them
+        private static DispatcherTimer _screensTimer;   // runs while Windows is changing the screens
+        private static bool _placing;                   // the windows get the places of a layout: the map must not save its own
 
         /// <summary>Raised on the UI thread after edit mode was switched.</summary>
         public static event Action EditModeChanged;
@@ -69,6 +74,14 @@ namespace Shiftline.Plugin
                 _relativesTimer.Tick += (sender, args) => TickRelatives();
                 _trackTimer = new DispatcherTimer(DispatcherPriority.Render, _dispatcher);
                 _trackTimer.Tick += (sender, args) => TickTrackMap();
+                _screensTimer = new DispatcherTimer(DispatcherPriority.Normal, _dispatcher) { Interval = TimeSpan.FromSeconds(1) };
+                _screensTimer.Tick += (sender, args) =>
+                {
+                    _screensTimer.Stop();
+                    ScreensChanged();
+                };
+                SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+                OverlaySettings.UseSetup(OverlayScreens.Setup());
                 Sync();
             }));
         }
@@ -77,6 +90,7 @@ namespace Shiftline.Plugin
         public static void Stop()
         {
             GpuPriority.Reset();
+            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
             if (_dispatcher == null)
             {
                 return;
@@ -86,6 +100,11 @@ namespace Shiftline.Plugin
             {
                 _dispatcher.Invoke(new Action(() =>
                 {
+                    if (_screensTimer != null)
+                    {
+                        _screensTimer.Stop();
+                    }
+
                     if (_standingsTimer != null)
                     {
                         _standingsTimer.Stop();
@@ -152,6 +171,7 @@ namespace Shiftline.Plugin
                 }
 
                 _edit = edit;
+                _sizesAtEdit = OverlaySettings.TakeSizes();
                 PluginLog.Info("Overlay edit mode " + (edit ? "on" : "off"));
                 if (_standingsWindow != null)
                 {
@@ -182,32 +202,59 @@ namespace Shiftline.Plugin
             });
         }
 
-        /// <summary>Forgets all saved positions and puts the overlays back to their default places.</summary>
-        public static void ResetPositions()
+        /// <summary>Default places and sizes for the monitors in use; the layouts of other monitors stay.</summary>
+        public static void ResetLayout()
         {
-            OverlaySettings.ResetPlacements();
+            OnUi(() => PlaceAll(OverlaySettings.ResetLayout));
+        }
+
+        /// <summary>Windows reports several steps when monitors come and go: wait until it is quiet.</summary>
+        private static void OnDisplaySettingsChanged(object sender, EventArgs e)
+        {
             OnUi(() =>
             {
-                if (_standingsWindow != null && _standingsWindow.IsVisible)
-                {
-                    _standingsWindow.RestorePlacement();
-                }
+                _screensTimer.Stop();
+                _screensTimer.Start();
+            });
+        }
 
-                if (_battleWindow != null && _battleWindow.IsVisible)
+        /// <summary>
+        /// The layout of the monitors connected now. The windows are placed also when the monitors are the same as before: Windows
+        /// moves windows when a screen goes, and does not move them back.
+        /// </summary>
+        private static void ScreensChanged()
+        {
+            OverlayScreens.Refresh();
+            PlaceAll(() =>
+            {
+                if (OverlaySettings.UseSetup(OverlayScreens.Setup()))
                 {
-                    _battleWindow.RestorePlacement();
-                }
-
-                if (_relativesWindow != null && _relativesWindow.IsVisible)
-                {
-                    _relativesWindow.RestorePlacement();
-                }
-
-                if (_trackWindow != null && _trackWindow.IsVisible)
-                {
-                    _trackWindow.RestorePlacement();
+                    PluginLog.Info("Overlays: other monitors, using their layout.");
                 }
             });
+        }
+
+        /// <summary>Changes the saved layout and moves all windows to their places in it.</summary>
+        private static void PlaceAll(Action change)
+        {
+            _placing = true;
+            try
+            {
+                change();       // raises Changed: the windows get their sizes
+                foreach (OverlayWindow window in new[] { _standingsWindow, _battleWindow, _relativesWindow, _trackWindow })
+                {
+                    if (window != null)
+                    {
+                        window.RestorePlacement();
+                    }
+                }
+            }
+            finally
+            {
+                _placing = false;
+            }
+
+            _sizesAtEdit = OverlaySettings.TakeSizes();
         }
 
         /// <summary>Applies the settings: timer rate, and whether the window should exist.</summary>
@@ -283,6 +330,13 @@ namespace Shiftline.Plugin
                     _standingsWindow.HeightDragged += StandingsHeightDragged;
                     _standingsWindow.WidthDragging += StandingsWidthDragging;
                     _standingsWindow.WidthDragged += StandingsWidthDragged;
+                    _standingsWindow.CornerDragging += (pulled, start) => StandingsWidthDragging(CornerFactor(pulled, start));
+                    _standingsWindow.CornerDragged += StandingsWidthDragged;
+                    _standingsWindow.CornerReset += () =>
+                    {
+                        OverlaySettings.RestoreSize(OverlayData.StandingsKey, _sizesAtEdit);
+                        _standingsWindow.SetFixedSize(_standingsView.DesignSize);
+                    };
                 }
 
                 // In edit mode without a session the overlay shows invented data, so it can be sized and placed.
@@ -317,6 +371,18 @@ namespace Shiftline.Plugin
                 _standingsTimer.Stop();
                 PluginLog.Info("Standings overlay stopped: " + ex);
             }
+        }
+
+        /// <summary>
+        /// A corner scales the whole overlay: the move along the window's diagonal, as a factor of the size at the start. Both
+        /// moves count together, so a slanted pull does not flip between them, and the corner stays near the mouse.
+        /// </summary>
+        private static double CornerFactor(Size pulled, Size start)
+        {
+            double width = Math.Max(1, start.Width);
+            double height = Math.Max(1, start.Height);
+            double grown = (pulled.Width - width) * width + (pulled.Height - height) * height;
+            return Math.Max(0.05, 1 + grown / (width * width + height * height));
         }
 
         private static int _draggedRows;
@@ -461,6 +527,13 @@ namespace Shiftline.Plugin
                         BattleScaleDragging(height / Math.Max(1, _battleHeightAtStart));
                     };
                     _battleWindow.HeightDragged += height => BattleScaleDragged();
+                    _battleWindow.CornerDragging += (pulled, start) => BattleScaleDragging(CornerFactor(pulled, start));
+                    _battleWindow.CornerDragged += BattleScaleDragged;
+                    _battleWindow.CornerReset += () =>
+                    {
+                        OverlaySettings.RestoreSize(BattleBarOptions.Key, _sizesAtEdit);
+                        _battleWindow.SetFixedSize(_battleView.DesignSize);
+                    };
                 }
 
                 StandingsSnapshot shown = BattleSnapshot();
@@ -597,6 +670,13 @@ namespace Shiftline.Plugin
                         RelativesScaleDragging(height / Math.Max(1, _relativesHeightAtStart));
                     };
                     _relativesWindow.HeightDragged += height => RelativesScaleDragged();
+                    _relativesWindow.CornerDragging += (pulled, start) => RelativesScaleDragging(CornerFactor(pulled, start));
+                    _relativesWindow.CornerDragged += RelativesScaleDragged;
+                    _relativesWindow.CornerReset += () =>
+                    {
+                        OverlaySettings.RestoreSize(OverlayData.RelativesKey, _sizesAtEdit);
+                        _relativesWindow.SetFixedSize(_relativesView.DesignSize);
+                    };
                 }
 
                 StandingsSnapshot shown = RelativesSnapshot();
@@ -744,6 +824,20 @@ namespace Shiftline.Plugin
                         TrackMapDragging(height / Math.Max(1, _trackHeightAtStart), !_trackView.IsTrack && (_trackView.Ring || _trackView.Vertical));
                     };
                     _trackWindow.HeightDragged += height => TrackMapDragged();
+                    // the corners: the move along the line counts (ring and track: the move along the diagonal)
+                    _trackWindow.CornerDragging += (pulled, start) =>
+                    {
+                        bool line = !_trackView.IsTrack && !_trackView.Ring;
+                        double factor = !line ? CornerFactor(pulled, start)
+                            : _trackView.Vertical ? pulled.Height / Math.Max(1, start.Height) : pulled.Width / Math.Max(1, start.Width);
+                        TrackMapDragging(factor, !_trackView.IsTrack);
+                    };
+                    _trackWindow.CornerDragged += TrackMapDragged;
+                    _trackWindow.CornerReset += () =>
+                    {
+                        OverlaySettings.RestoreSize(OverlayData.TrackMapKey, _sizesAtEdit);
+                        _trackWindow.SetFixedSize(_trackView.DesignSize);
+                    };
                 }
 
                 bool fresh = snapshot.HasData ? snapshot.Sequence != _trackSeenSequence : DateTime.UtcNow >= _trackNextSample;
@@ -783,7 +877,7 @@ namespace Shiftline.Plugin
             double top = _trackWindow.Top;
             double width = _trackWindow.Width;
             double height = _trackWindow.Height;
-            if (!_trackWindow.IsVisible || double.IsNaN(left) || double.IsNaN(width) || double.IsNaN(height))
+            if (_placing || _screensTimer.IsEnabled || !_trackWindow.IsVisible || double.IsNaN(left) || double.IsNaN(width) || double.IsNaN(height))
             {
                 _trackWindow.SetFixedSize(size);
                 return;
@@ -809,14 +903,7 @@ namespace Shiftline.Plugin
 
             if (right || bottom)
             {
-                OverlaySettings.SetPlacement(OverlayData.TrackMapKey, new OverlayPlacement
-                {
-                    Screen = screen.DeviceName,
-                    X = (_trackWindow.Left - area.Left) / area.Width,
-                    Y = (_trackWindow.Top - area.Top) / area.Height,
-                    W = size.Width / area.Width,
-                    H = size.Height / area.Height
-                });
+                OverlaySettings.SetPlacement(OverlayData.TrackMapKey, OverlayScreens.Place(screen, area, new Rect(_trackWindow.Left, _trackWindow.Top, size.Width, size.Height)));
             }
         }
 

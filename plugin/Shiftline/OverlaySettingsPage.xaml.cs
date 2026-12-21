@@ -58,9 +58,9 @@ namespace Shiftline.Plugin
             OverlaySettings.ShowInGarage = GarageToggle.IsChecked == true;
         }
 
-        private void ResetPositions_Click(object sender, System.Windows.RoutedEventArgs e)
+        private void ResetLayout_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-            OverlayHost.ResetPositions();
+            OverlayHost.ResetLayout();
         }
 
         private bool _filling;

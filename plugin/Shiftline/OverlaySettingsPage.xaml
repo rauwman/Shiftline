@@ -25,7 +25,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel Margin="0,0,16,0">
                     <local:IconTitle IconKey="Pencil" Text="Edit mode" />
-                    <TextBlock Style="{StaticResource CardHint}" Text="Shows all switched-on overlays with a frame so you can drag and resize them. Click an overlay to select it: the bar above it aligns it on its screen, and the arrow keys move it (with Shift 10 px). While you drag it, it snaps to the screen edges, the centre and the other overlays; hold Alt to move it freely. Also via the action ToggleOverlayEditMode in SimHub's Controls and events." />
+                    <TextBlock Style="{StaticResource CardHint}" Text="Shows all switched-on overlays with a frame so you can drag and resize them. Click an overlay to select it: the bar above it aligns it on its screen, and the arrow keys move it (with Shift 10 px). While you drag it, it snaps to the screen edges, the centre and the other overlays; hold Alt to move it freely. Double-click a corner to undo a size change; switching edit mode off keeps it. Also via the action ToggleOverlayEditMode in SimHub's Controls and events." />
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                         <TextBlock Text="Distance to the screen edge when aligning" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextPrimary}" />
                         <Slider x:Name="MarginSlider" Width="200" Minimum="0" Maximum="50" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="MarginSlider_ValueChanged" />
@@ -34,7 +34,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Top">
                     <ToggleButton x:Name="EditToggle" Style="{StaticResource SegmentToggle}" HorizontalAlignment="Right" Click="EditToggle_Click" />
-                    <Button Margin="0,10,0,0" Style="{StaticResource GlassButton}" HorizontalAlignment="Right" Content="Reset positions" Click="ResetPositions_Click" />
+                    <Button Margin="0,10,0,0" Style="{StaticResource GlassButton}" HorizontalAlignment="Right" Content="Reset positions and sizes" Click="ResetLayout_Click" />
                 </StackPanel>
             </Grid>
         </Border>

@@ -14,10 +14,11 @@ namespace Shiftline.Plugin
     /// </summary>
     internal sealed class OverlayAlignBar : Window
     {
-        public const double BarWidth = 6 * 40 + 11 + 14;
+        public const double BarWidth = 6 * 40 + 11 + 26;      // six buttons, the divider, padding and edge
         public const double BarHeight = 42;
 
-        private static readonly Brush BarBrush = Frozen(Color.FromArgb(0xF0, 0x16, 0x1C, 0x26));
+        private static readonly Brush BarBrush = Frozen(Color.FromArgb(0xE6, 0x0E, 0x12, 0x19));
+        private static readonly Brush BarEdgeBrush = Frozen(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF));    // a faint light edge, as the name pill of the overlays
         private static readonly Brush EdgeBrush = Frozen(Color.FromArgb(0xFF, 0x3F, 0xA9, 0xF5));
         private static readonly Brush HoverBrush = Frozen(Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
         private static readonly Brush ShapeBrush = Frozen(Color.FromArgb(0xFF, 0xE8, 0xEC, 0xF1));
@@ -62,10 +63,10 @@ namespace Shiftline.Plugin
             Content = new Border
             {
                 Background = BarBrush,
-                BorderBrush = EdgeBrush,
+                BorderBrush = BarEdgeBrush,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(6, 0, 6, 0),
+                CornerRadius = new CornerRadius(BarHeight / 2),     // a pill
+                Padding = new Thickness(12, 0, 12, 0),
                 Child = buttons
             };
 

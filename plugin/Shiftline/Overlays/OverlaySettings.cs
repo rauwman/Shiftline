@@ -5,10 +5,12 @@ using Newtonsoft.Json.Linq;
 
 namespace Shiftline.Plugin
 {
-    /// <summary>Where an overlay sits: the screen's device name, and position and size as parts (0..1) of that screen.</summary>
+    /// <summary>Where an overlay sits: the screen (see OverlayScreens), and position and size as parts (0..1) of that screen.</summary>
     public sealed class OverlayPlacement
     {
         public string Screen { get; set; }
+        public string ScreenId { get; set; }
+        public bool MainScreen { get; set; }
         public double X { get; set; }
         public double Y { get; set; }
         public double W { get; set; }
@@ -16,7 +18,7 @@ namespace Shiftline.Plugin
 
         public OverlayPlacement Copy()
         {
-            return new OverlayPlacement { Screen = Screen, X = X, Y = Y, W = W, H = H };
+            return new OverlayPlacement { Screen = Screen, ScreenId = ScreenId, MainScreen = MainScreen, X = X, Y = Y, W = W, H = H };
         }
     }
 
@@ -36,6 +38,9 @@ namespace Shiftline.Plugin
 
         private static readonly object Gate = new object();
         private static readonly Dictionary<string, OverlayPlacement> Placements = new Dictionary<string, OverlayPlacement>();
+        // the layouts (places and sizes) of the other monitor setups; the one in use is in Placements and Options
+        private static readonly Dictionary<string, JObject> Layouts = new Dictionary<string, JObject>();
+        private static string _setup;
         private static readonly HashSet<string> EnabledOverlays = new HashSet<string>();
         private static readonly Dictionary<string, Dictionary<string, string>> Options = new Dictionary<string, Dictionary<string, string>>();
         private static int _globalRate = DefaultRate;
@@ -296,15 +301,182 @@ namespace Shiftline.Plugin
             Save();
         }
 
-        public static void ResetPlacements()
+        // ---------------------------------------------------------------- the layout: places and sizes, one for each monitor setup
+
+        /// <summary>The options that are the size of an overlay (what the corners change in edit mode).</summary>
+        private static readonly Dictionary<string, string[]> SizeOptions = new Dictionary<string, string[]>
+        {
+            { OverlayData.StandingsKey, new[] { "Scale" } },
+            { OverlayData.RelativesKey, new[] { "Scale" } },
+            { BattleBarOptions.Key, new[] { "Scale" } },
+            { OverlayData.TrackMapKey, new[] { "TrackSize", "RingSize", "Length" } }
+        };
+
+        /// <summary>
+        /// Puts the layout of this monitor setup in use and keeps the one used so far for its own setup. A setup seen for the
+        /// first time starts with the layout used so far. Returns whether the setup is another one.
+        /// </summary>
+        public static bool UseSetup(string setup)
         {
             lock (Gate)
             {
-                Placements.Clear();
+                if (string.IsNullOrEmpty(setup) || setup == _setup)
+                {
+                    return false;
+                }
+
+                if (!string.IsNullOrEmpty(_setup))
+                {
+                    Layouts[_setup] = new JObject { { "Placements", PlacementsToJson() }, { "Sizes", SizesNow() } };
+                }
+
+                JObject layout;
+                if (Layouts.TryGetValue(setup, out layout))
+                {
+                    Placements.Clear();
+                    ReadPlacements(layout["Placements"] as JObject);
+                    foreach (string overlay in SizeOptions.Keys)
+                    {
+                        PutSizes(overlay, layout["Sizes"] as JObject);
+                    }
+
+                    Layouts.Remove(setup);      // in use now, see Placements and Options
+                }
+
+                _setup = setup;
             }
 
             Save();
             RaiseChanged();
+            return true;
+        }
+
+        /// <summary>The sizes of all overlays as they are now (only those that were ever changed), for RestoreSize.</summary>
+        public static JObject TakeSizes()
+        {
+            lock (Gate)
+            {
+                return SizesNow();
+            }
+        }
+
+        /// <summary>Gives one overlay the size it had when TakeSizes was called.</summary>
+        public static void RestoreSize(string overlay, JObject sizes)
+        {
+            lock (Gate)
+            {
+                PutSizes(overlay, sizes);
+            }
+
+            Save();
+            RaiseChanged();
+        }
+
+        /// <summary>Default places and sizes for the monitor setup in use; the other setups keep theirs.</summary>
+        public static void ResetLayout()
+        {
+            lock (Gate)
+            {
+                Placements.Clear();
+                foreach (string overlay in SizeOptions.Keys)
+                {
+                    PutSizes(overlay, null);
+                }
+            }
+
+            Save();
+            RaiseChanged();
+        }
+
+        private static JObject SizesNow()
+        {
+            JObject sizes = new JObject();
+            foreach (KeyValuePair<string, string[]> overlay in SizeOptions)
+            {
+                JObject values = new JObject();
+                Dictionary<string, string> own;
+                if (Options.TryGetValue(overlay.Key, out own))
+                {
+                    foreach (string name in overlay.Value)
+                    {
+                        string value;
+                        if (own.TryGetValue(name, out value))
+                        {
+                            values[name] = value;
+                        }
+                    }
+                }
+
+                sizes[overlay.Key] = values;
+            }
+
+            return sizes;
+        }
+
+        /// <summary>Sets the size options of one overlay; one that is not in the sizes goes back to its default.</summary>
+        private static void PutSizes(string overlay, JObject sizes)
+        {
+            JObject values = sizes == null ? null : sizes[overlay] as JObject;
+            Dictionary<string, string> own;
+            if (!Options.TryGetValue(overlay, out own))
+            {
+                own = new Dictionary<string, string>();
+                Options[overlay] = own;
+            }
+
+            foreach (string name in SizeOptions[overlay])
+            {
+                string value = values == null ? null : (string)values[name];
+                if (value == null)
+                {
+                    own.Remove(name);
+                }
+                else
+                {
+                    own[name] = value;
+                }
+            }
+        }
+
+        private static JObject PlacementsToJson()
+        {
+            JObject placements = new JObject();
+            foreach (KeyValuePair<string, OverlayPlacement> pair in Placements)
+            {
+                placements[pair.Key] = new JObject
+                {
+                    { "Screen", pair.Value.Screen }, { "ScreenId", pair.Value.ScreenId }, { "MainScreen", pair.Value.MainScreen },
+                    { "X", pair.Value.X }, { "Y", pair.Value.Y }, { "W", pair.Value.W }, { "H", pair.Value.H }
+                };
+            }
+
+            return placements;
+        }
+
+        private static void ReadPlacements(JObject placements)
+        {
+            if (placements == null)
+            {
+                return;
+            }
+
+            foreach (JProperty property in placements.Properties())
+            {
+                JObject value = property.Value as JObject;
+                if (value != null)
+                {
+                    Placements[property.Name] = new OverlayPlacement
+                    {
+                        Screen = (string)value["Screen"],
+                        ScreenId = (string)value["ScreenId"],
+                        MainScreen = (bool?)value["MainScreen"] ?? false,
+                        X = (double?)value["X"] ?? 0,
+                        Y = (double?)value["Y"] ?? 0,
+                        W = (double?)value["W"] ?? 0,
+                        H = (double?)value["H"] ?? 0
+                    };
+                }
+            }
         }
 
         private static void RaiseChanged()
@@ -437,22 +609,17 @@ namespace Shiftline.Plugin
                     }
                 }
 
-                JObject placements = json["Placements"] as JObject;
-                if (placements != null)
+                ReadPlacements(json["Placements"] as JObject);
+                _setup = (string)json["Setup"];
+                JObject layouts = json["Layouts"] as JObject;
+                if (layouts != null)
                 {
-                    foreach (JProperty property in placements.Properties())
+                    foreach (JProperty property in layouts.Properties())
                     {
-                        JObject value = property.Value as JObject;
-                        if (value != null)
+                        JObject layout = property.Value as JObject;
+                        if (layout != null)
                         {
-                            Placements[property.Name] = new OverlayPlacement
-                            {
-                                Screen = (string)value["Screen"],
-                                X = (double?)value["X"] ?? 0,
-                                Y = (double?)value["Y"] ?? 0,
-                                W = (double?)value["W"] ?? 0,
-                                H = (double?)value["H"] ?? 0
-                            };
+                            Layouts[property.Name] = layout;
                         }
                     }
                 }
@@ -468,7 +635,9 @@ namespace Shiftline.Plugin
             try
             {
                 JArray enabled = new JArray();
-                JObject placements = new JObject();
+                JObject placements;
+                JObject layouts = new JObject();
+                string setup;
                 JObject options = new JObject();
                 JObject games = new JObject();
                 int global;
@@ -508,19 +677,18 @@ namespace Shiftline.Plugin
                         options[overlay.Key] = values;
                     }
 
-                    foreach (KeyValuePair<string, OverlayPlacement> pair in Placements)
+                    placements = PlacementsToJson();
+                    setup = _setup;
+                    foreach (KeyValuePair<string, JObject> pair in Layouts)
                     {
-                        placements[pair.Key] = new JObject
-                        {
-                            { "Screen", pair.Value.Screen }, { "X", pair.Value.X }, { "Y", pair.Value.Y }, { "W", pair.Value.W }, { "H", pair.Value.H }
-                        };
+                        layouts[pair.Key] = pair.Value.DeepClone();
                     }
                 }
 
                 Directory.CreateDirectory(ProfileStore.RootFolder);
                 File.WriteAllText(FilePath, new JObject
                 {
-                    { "GlobalRate", global }, { "FrameRate", frameRate }, { "GpuPriority", gpuRealtime ? "Realtime" : "Normal" }, { "OnlyWhenGameInFront", front }, { "ShowInReplays", replays }, { "ShowInGarage", garage }, { "AlignMargin", alignMargin }, { "Enabled", enabled }, { "Options", options }, { "Placements", placements }, { "GameFeatures", games }
+                    { "GlobalRate", global }, { "FrameRate", frameRate }, { "GpuPriority", gpuRealtime ? "Realtime" : "Normal" }, { "OnlyWhenGameInFront", front }, { "ShowInReplays", replays }, { "ShowInGarage", garage }, { "AlignMargin", alignMargin }, { "Enabled", enabled }, { "Options", options }, { "Placements", placements }, { "Setup", setup }, { "Layouts", layouts }, { "GameFeatures", games }
                 }.ToString());
             }
             catch (Exception ex)

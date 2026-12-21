@@ -22,15 +22,34 @@ html, body {
     cursor: default;
 }
 
-/* Edit mode, as the WPF overlays show it: a frame (thicker when selected), the name, and the grips. C# moves and sizes the
+/* Edit mode: a frame (dashed, solid with a glow when selected), the name as a small pill, and the grips. C# moves and sizes the
    window; the page only reports where the mouse was pressed. */
 .sl-edit-frame, .sl-edit-label, .sl-grip { display: none; position: fixed; z-index: 1000; }
-.sl-edit-frame { inset: 0; border: 2px solid #3fa9f5; pointer-events: none; }
-.sl-edit-label { left: 0; top: 0; padding: 2px 6px; background: rgba(63, 169, 245, 0.88); font: 12px "Inter", sans-serif; pointer-events: none; }
-.sl-grip { background: #3fa9f5; z-index: 1001; }
+/* not selected: a dashed outline only; selected: a fine light line, a soft blue glow inside and a light tint */
+.sl-edit-frame { inset: 0; border: 2px dashed rgba(255, 255, 255, 0.7); border-radius: 6px; pointer-events: none; }
+body.sl-edit.sl-selected .sl-edit-frame { border: 2px solid rgba(255, 255, 255, 0.9); box-shadow: inset 0 0 0 3px rgba(1, 171, 255, 0.35); background: rgba(1, 171, 255, 0.07); }
+.sl-edit-label { left: 6px; top: 6px; padding: 2px 9px; border-radius: 999px; background: rgba(14, 18, 25, 0.9); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; font: 600 11px "Inter", sans-serif; pointer-events: none; }
 body.sl-edit { cursor: move; }
 body.sl-edit .sl-edit-frame, body.sl-edit .sl-edit-label { display: block; }
-body.sl-edit.sl-selected .sl-edit-frame { border-width: 3px; }
-body.sl-edit:not(.sl-fixed) .sl-grip-corner { display: block; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; }
-body.sl-edit.sl-fixed .sl-grip-bottom { display: block; left: 0; right: 8px; bottom: 0; height: 8px; opacity: 0.8; cursor: ns-resize; }
-body.sl-edit.sl-fixed .sl-grip-side { display: block; top: 0; bottom: 0; right: 0; width: 8px; opacity: 0.8; cursor: ew-resize; }
+/* the grips: a wide area to catch the mouse, the handle drawn small inside it (only on the selected overlay) */
+.sl-grip { z-index: 1001; }
+.sl-grip::after { content: ""; position: absolute; display: none; background: #fff; border: 2px solid #01abff; box-sizing: border-box; }
+body.sl-edit.sl-selected .sl-grip::after { display: block; }
+.sl-grip-corner { width: 16px; height: 16px; z-index: 1002; }
+.sl-grip-corner::after { width: 10px; height: 10px; border-radius: 50%; }
+.sl-grip-br { right: 0; bottom: 0; cursor: nwse-resize; }
+.sl-grip-br::after { right: 3px; bottom: 3px; }
+.sl-grip-bl { left: 0; bottom: 0; cursor: nesw-resize; }
+.sl-grip-bl::after { left: 3px; bottom: 3px; }
+.sl-grip-tr { right: 0; top: 0; cursor: nesw-resize; }
+.sl-grip-tr::after { right: 3px; top: 3px; }
+.sl-grip-tl { left: 0; top: 0; cursor: nwse-resize; }
+.sl-grip-tl::after { left: 3px; top: 3px; }
+.sl-grip-bottom { left: 16px; right: 16px; bottom: 0; height: 8px; cursor: ns-resize; }
+.sl-grip-bottom::after { left: 50%; bottom: 1px; width: 22px; height: 6px; margin-left: -11px; border-radius: 3px; }
+.sl-grip-side { top: 16px; bottom: 16px; right: 0; width: 8px; cursor: ew-resize; }
+.sl-grip-side::after { top: 50%; right: 1px; width: 6px; height: 22px; margin-top: -11px; border-radius: 3px; }
+/* a free window: the corner bottom right; a fixed one: its two edges, and the four corners when the owner handles them */
+body.sl-edit:not(.sl-fixed) .sl-grip-br { display: block; }
+body.sl-edit.sl-fixed .sl-grip-bottom, body.sl-edit.sl-fixed .sl-grip-side { display: block; }
+body.sl-edit.sl-fixed.sl-corners .sl-grip-corner { display: block; }

@@ -120,6 +120,7 @@
     <Compile Include="TrackMapPage.xaml.cs">
       <DependentUpon>TrackMapPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Overlays\OverlayScreens.cs" />
     <Compile Include="Overlays\BattleBarOptions.cs" />
     <Compile Include="Overlays\BattleBarModel.cs" />
     <Compile Include="Overlays\CarPositions.cs" />
