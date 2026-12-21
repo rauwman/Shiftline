@@ -324,23 +324,16 @@
             c.stroke();
             c.restore();
         }
-        if (L.style === 'Strip') {
-            if (L.mode === 'line') {
-                const h = L.stripW;
-                c.fillStyle = L.strip;
-                c.beginPath();
-                if (L.vertical) {
-                    c.roundRect(L.cross - h / 2, L.alongPad - h / 2, h, L.length + h, Math.min(L.round, h / 2));
-                } else {
-                    c.roundRect(L.alongPad - h / 2, L.cross - h / 2, L.length + h, h, Math.min(L.round, h / 2));
-                }
-                c.fill();
+        if (L.style === 'Strip') {     // only for the straight line (C# sends Road for a map or a ring)
+            const h = L.stripW;
+            c.fillStyle = L.roadFill || 'transparent';
+            c.beginPath();
+            if (L.vertical) {
+                c.roundRect(L.cross - h / 2, L.alongPad - h / 2, h, L.length + h, Math.min(L.round, h / 2));
             } else {
-                c.lineWidth = L.stripW;
-                c.strokeStyle = L.strip;
-                trackPath(c, f);
-                c.stroke();
+                c.roundRect(L.alongPad - h / 2, L.cross - h / 2, L.length + h, h, Math.min(L.round, h / 2));
             }
+            c.fill();
         } else if (L.style === 'Road') {
             // two thin lines along the track: a wide band with its middle cut out (on a layer of its own)
             if (!roadLayer) {
@@ -357,7 +350,7 @@
             r.lineJoin = 'round';
             r.lineCap = 'butt';
             if (L.roadFill) {
-                // the fill between the two lines, in the line colour
+                // the fill between the two lines, dark or in the line colour
                 c.save();
                 c.lineCap = 'butt';
                 c.lineWidth = L.roadGap;

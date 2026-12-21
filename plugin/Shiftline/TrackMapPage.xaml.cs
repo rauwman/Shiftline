@@ -179,7 +179,12 @@ namespace Shiftline.Plugin
             SetRowEnabled("RingSize", ring);
             SetRowEnabled("StartAt", ring && !options.Centred);
             SetRowEnabled("Direction", ring);
-            SetRowEnabled("Thickness", options.Get("LineStyle") != "Strip");
+            // the strip is for the straight line only, a map or a ring is a road then
+            string style = options.Get("LineStyle");
+            bool road = style == "Road" || (style == "Strip" && (shapes || options.Ring));
+            SetRowEnabled("Thickness", road || style == "Line");
+            SetRowEnabled("RoadFill", style != "Line");
+            SetRowEnabled("RoadFillColour", style != "Line" && options.GetInt("RoadFill") > 0);
             SetRowEnabled("TrackOrientation", options.TrackShapes && !options.Follow);
             SetRowEnabled("TrackSize", options.TrackShapes);
             SetRowEnabled("Camera", options.TrackShapes);

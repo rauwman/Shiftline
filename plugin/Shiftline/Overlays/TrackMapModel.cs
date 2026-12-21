@@ -25,7 +25,8 @@ namespace Shiftline.Plugin
         public double Thickness;
         public Color LineColour;
         public double RoadGap;
-        public byte RoadFill;               // alpha of the fill between the two lines of the road (0: none)
+        public byte RoadFill;               // alpha of the fill between the two lines of the road, and of the strip (0: none)
+        public bool DarkFill;               // the fill is dark instead of in the line colour
         public double StripWidth;
         public bool ShapesOn;
         public bool Usual;
@@ -102,6 +103,7 @@ namespace Shiftline.Plugin
                 WaveColour = options.Get("WaveColour"),
                 Thickness = Math.Max(1, options.GetInt("Thickness")),
                 LineColour = LineColour(options.Get("LineColour")),
+                DarkFill = options.Get("RoadFillColour") == "Dark",
                 ShapesOn = options.TrackShapes,
                 Usual = options.Get("TrackOrientation") != "North",
                 TrackSize = options.SizeOf("TrackSize"),
@@ -155,6 +157,12 @@ namespace Shiftline.Plugin
             if (look.Shape != null)
             {
                 look.DesignSize = look.Shape.Size;
+            }
+
+            // the strip is made for the straight line: a map and a ring are drawn as a road instead
+            if (look.Style == "Strip" && (look.Shape != null || look.Ring))
+            {
+                look.Style = "Road";
             }
 
             // whole pixels: the preview shows the page as a bitmap 1:1, a fraction would drop a row of pixels
