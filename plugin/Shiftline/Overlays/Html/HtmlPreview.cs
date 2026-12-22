@@ -31,12 +31,13 @@ namespace Shiftline.Plugin
         private static Decorator _parking;
         private WebView2CompositionControl _view;
         private bool _started;
-        private bool _recovering;
-        private int _recoveries;
+        private bool _ready;
+        private readonly BrowserGuard _guard;
         private int _generation;
 
         private HtmlPreview()
         {
+            _guard = new BrowserGuard("HTML preview", Dispatcher, Rebuild);
             _view = CreateView();
             Child = _view;
 
@@ -73,7 +74,10 @@ namespace Shiftline.Plugin
         }
 
         /// <summary>The page has loaded and takes messages.</summary>
-        public bool IsReady { get; private set; }
+        public bool IsReady
+        {
+            get { return _ready && !_guard.IsDown; }
+        }
 
         /// <summary>Sets the hidden spot where the preview waits; it is parked there right away.</summary>
         public static void SetParking(Decorator parking)
@@ -119,6 +123,11 @@ namespace Shiftline.Plugin
 
         public void Post(string json)
         {
+            if (_guard.IsDown)
+            {
+                return;
+            }
+
             try
             {
                 // reading CoreWebView2 throws as well once the browser process has crashed
@@ -132,7 +141,7 @@ namespace Shiftline.Plugin
             }
             catch (InvalidOperationException)
             {
-                Recover();      // the browser process crashed
+                _guard.Restart();   // the browser process crashed
             }
             catch (Exception)
             {
@@ -141,49 +150,27 @@ namespace Shiftline.Plugin
         }
 
         /// <summary>
-        /// The browser process of WebView2 has crashed (it did, shortly after rFactor 2 started): the control stays dead and throws on
-        /// every use. Build a new control and a new browser, then load the page again; the pages get PageReady and send their layout.
+        /// The browser of the preview is dead (it crashed once shortly after rFactor 2 started; see BrowserGuard): build a new
+        /// control and a new browser, then load the page again; the pages get PageReady and send their layout.
         /// </summary>
-        private void Recover()
+        private void Rebuild()
         {
-            if (_recovering || _recoveries >= 5)
+            WebView2CompositionControl old = _view;
+            _ready = false;
+            HtmlHost.Reset(_generation);
+            _view = CreateView();
+            Child = _view;
+            _started = false;
+            try
             {
-                return;
+                old.Dispose();
+            }
+            catch (Exception)
+            {
+                // already dead
             }
 
-            _recovering = true;
-            _recoveries++;
-            IsReady = false;
-            Dispatcher.BeginInvoke(new Action(() =>
-            {
-                try
-                {
-                    WebView2CompositionControl old = _view;
-                    HtmlHost.Reset(_generation);
-                    _view = CreateView();
-                    Child = _view;
-                    _started = false;
-                    try
-                    {
-                        old.Dispose();
-                    }
-                    catch (Exception)
-                    {
-                        // already dead
-                    }
-
-                    PluginLog.Info("HTML preview: the browser stopped, starting it again (" + _recoveries + ").");
-                    Start();
-                }
-                catch (Exception ex)
-                {
-                    PluginLog.Info("HTML preview: could not restart the browser: " + ex.Message);
-                }
-                finally
-                {
-                    _recovering = false;
-                }
-            }));
+            Start();
         }
 
         private async void Start()
@@ -195,14 +182,10 @@ namespace Shiftline.Plugin
 
             _started = true;
             _generation = HtmlHost.Generation;
+            WebView2CompositionControl loaded = _view;
             try
             {
-                if (_recoveries > 0)
-                {
-                    PluginLog.Info("HTML preview: loading the page in the new browser ...");
-                }
-
-                await HtmlHost.Load(_view, StartPage, json =>
+                await HtmlHost.Load(loaded, StartPage, json =>
                 {
                     Action<string> handler = PageMessage;
                     if (handler != null)
@@ -210,27 +193,20 @@ namespace Shiftline.Plugin
                         handler(json);
                     }
                 });
-                WebView2CompositionControl loaded = _view;
-                if (_recoveries > 0)
-                {
-                    PluginLog.Info("HTML preview: the new browser is running.");
-                }
-
-                loaded.CoreWebView2.ProcessFailed += (sender, args) =>
-                {
-                    if (args.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited && ReferenceEquals(loaded, _view))
-                    {
-                        Recover();
-                    }
-                };
+                _guard.Watch(loaded.CoreWebView2, StartPage, () => ReferenceEquals(loaded, _view));
                 loaded.CoreWebView2.NavigationCompleted += (sender, args) =>
                 {
-                    if (_recoveries > 0)
+                    if (!args.IsSuccess)
                     {
-                        PluginLog.Info("HTML preview: page loaded again (success: " + args.IsSuccess + ").");
+                        return;             // the error page after the page's process ended; the guard loads ours again
                     }
 
-                    IsReady = true;
+                    if (_guard.HasRestarted)
+                    {
+                        PluginLog.Info("HTML preview: page loaded again.");
+                    }
+
+                    _ready = true;
                     Action ready = PageReady;
                     if (ready != null)
                     {
@@ -240,8 +216,17 @@ namespace Shiftline.Plugin
             }
             catch (Exception ex)
             {
+                if (!ReferenceEquals(loaded, _view))
+                {
+                    return;                 // a newer start is on its way
+                }
+
                 _started = false;           // try again the next time it is shown
                 PluginLog.Info("HTML preview: " + ex.GetType().Name + ": " + ex.Message);
+                if (!(ex is WebView2RuntimeNotFoundException))
+                {
+                    _guard.Restart();
+                }
             }
         }
     }

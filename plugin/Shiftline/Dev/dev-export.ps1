@@ -2,7 +2,7 @@
 # Writes PluginsData\Shiftline\dev-request.txt, starts SimHub, waits for dev-result.txt (and for SimHub to end),
 # then prints the result, the Dev inbox lines of the SimHub log and how many files were written.
 #
-#   powershell -NoProfile -File plugin\Shiftline\Dev\dev-export.ps1 [-Folder <path>] [-NoQuit] [-TimeoutSeconds 240]
+#   powershell -NoProfile -File plugin\Shiftline\Dev\dev-export.ps1 [-Folder <path>] [-NoQuit] [-Crash page,browser,start] [-TimeoutSeconds 240]
 #
 # The pictures go to <notes folder>\screenshots: $env:SHIFTLINE_NOTES, else ..\shiftline-dev next to the repository
 # folder when it exists, else .dev in the repository folder (as tools\dev.ps1).
@@ -11,6 +11,7 @@
 param(
     [string]$Folder = '',
     [switch]$NoQuit,
+    [string]$Crash = '',            # 'page,browser,start': ends these WebView2 processes first (see DevInbox.cs)
     [int]$TimeoutSeconds = 240
 )
 
@@ -39,6 +40,7 @@ Write-Output ('Plugin DLL built ' + $dll.LastWriteTime.ToString('yyyy-MM-dd HH:m
 
 if (Test-Path $result) { Remove-Item $result }
 $lines = @('gallery ' + $Folder)
+foreach ($what in ($Crash -split ',' | Where-Object { $_ })) { $lines += 'crash ' + $what }
 if (-not $NoQuit) { $lines += 'quit' }
 [IO.File]::WriteAllLines($request, $lines)
 

@@ -53,6 +53,7 @@ namespace Shiftline.Plugin
             _defaultSize = defaultSize;
 
             Title = "Shiftline " + title;
+            _guard = new BrowserGuard(Title, Dispatcher, Rebuild);
             WindowStyle = WindowStyle.None;
             Background = Brushes.Transparent;
             ResizeMode = ResizeMode.NoResize;
@@ -87,6 +88,7 @@ namespace Shiftline.Plugin
             Closed += (sender, args) =>
             {
                 Open.Remove(this);
+                _guard.Stop();
                 if (ReferenceEquals(_selected, this))
                 {
                     _selected = null;
@@ -718,8 +720,7 @@ namespace Shiftline.Plugin
         private readonly string _page;
         private WebView2 _browser;
         private Grid _root;
-        private bool _recovering;
-        private int _recoveries;
+        private readonly BrowserGuard _guard;
         private int _generation;
         private bool _pressing;
         private string _pressPart;
@@ -733,17 +734,30 @@ namespace Shiftline.Plugin
         /// <summary>"starting", "running", or why the page could not start.</summary>
         public string PageStatus { get; private set; }
 
+#if DEBUG
+        /// <summary>Name and page status of every open window (Dev inbox).</summary>
+        public static string States()
+        {
+            return string.Join(", ", Open.ConvertAll(window => window.Title + " " + (window.IsPageReady ? window.PageStatus : "not ready")));
+        }
+#endif
+
         public bool IsPageReady
         {
             get
             {
+                if (_guard.IsDown)
+                {
+                    return false;
+                }
+
                 try
                 {
                     return _browser.CoreWebView2 != null;
                 }
                 catch (InvalidOperationException)
                 {
-                    Recover();          // the browser process crashed
+                    _guard.Restart();   // the browser process crashed
                     return false;
                 }
             }
@@ -802,68 +816,49 @@ namespace Shiftline.Plugin
         }
 
         /// <summary>
-        /// The browser process of WebView2 has crashed or was ended: the control stays dead and throws on every use. Build a new
-        /// control (and, for the first window that notices, a new browser) and load the page again; the page gets PageReady and sends
-        /// its layout again.
+        /// The browser of this window is dead (see BrowserGuard): build a new control (and, for the first window that notices, a
+        /// new browser) and load the page again; the page gets PageReady and sends its layout again.
         /// </summary>
-        private void Recover()
+        private void Rebuild()
         {
-            if (_recovering || _recoveries >= 5)
+            WebView2 old = _browser;
+            HtmlHost.Reset(_generation);
+            _browser = CreateBrowser();
+            _root.Children.Remove(old);
+            _root.Children.Insert(0, _browser);
+            try
             {
-                return;
+                old.Dispose();
+            }
+            catch (Exception)
+            {
+                // already dead
             }
 
-            _recovering = true;
-            _recoveries++;
-            Dispatcher.BeginInvoke(new Action(() =>
-            {
-                try
-                {
-                    WebView2 old = _browser;
-                    HtmlHost.Reset(_generation);
-                    _browser = CreateBrowser();
-                    _root.Children.Remove(old);
-                    _root.Children.Insert(0, _browser);
-                    try
-                    {
-                        old.Dispose();
-                    }
-                    catch (Exception)
-                    {
-                        // already dead
-                    }
-
-                    PageStatus = "starting";
-                    PluginLog.Info(Title + ": the browser stopped, starting it again (" + _recoveries + ").");
-                    StartPage();
-                }
-                catch (Exception ex)
-                {
-                    PluginLog.Info(Title + ": could not restart the browser: " + ex.Message);
-                }
-                finally
-                {
-                    _recovering = false;
-                }
-            }));
+            PageStatus = "starting";
+            StartPage();
         }
 
         private async void StartPage()
         {
+            WebView2 loaded = _browser;
             try
             {
                 _generation = HtmlHost.Generation;
-                WebView2 loaded = _browser;
                 await HtmlHost.Load(loaded, _page, OnPageMessage);
-                loaded.CoreWebView2.ProcessFailed += (sender, args) =>
-                {
-                    if (args.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited && ReferenceEquals(loaded, _browser))
-                    {
-                        Recover();
-                    }
-                };
+                _guard.Watch(loaded.CoreWebView2, _page, () => ReferenceEquals(loaded, _browser));
                 loaded.CoreWebView2.NavigationCompleted += (sender, args) =>
                 {
+                    if (!args.IsSuccess)
+                    {
+                        return;             // the error page after the page's process ended; the guard loads ours again
+                    }
+
+                    if (_guard.HasRestarted)
+                    {
+                        PluginLog.Info(Title + ": page loaded again.");
+                    }
+
                     SendFrameRate();
                     SendEditState();
                     Action ready = PageReady;
@@ -881,8 +876,14 @@ namespace Shiftline.Plugin
             }
             catch (Exception ex)
             {
+                if (!ReferenceEquals(loaded, _browser))
+                {
+                    return;                 // a newer start is on its way
+                }
+
                 PageStatus = "failed: " + ex.GetType().Name + ": " + ex.Message;
                 PluginLog.Info(Title + ": " + PageStatus);
+                _guard.Restart();
             }
         }
 
