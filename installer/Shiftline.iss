@@ -34,6 +34,8 @@ VersionInfoVersion=0.4.0.0
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
+; Shown on a page of its own after the licence (see InitializeWizard), not installed.
+Source: "..\NOTICE.txt"; Flags: dontcopy
 Source: "..\plugin\Shiftline\bin\Release\Shiftline.Plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\profiles\Shiftline Loader.ledsprofile"; DestDir: "{commondocs}\Shiftline"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{commondocs}\Shiftline"; Flags: ignoreversion
@@ -158,12 +160,27 @@ end;
 
 { When Shiftline is already installed, the first page offers to update (or repair) it or to uninstall it. }
 procedure InitializeWizard;
+var
+  Notice: AnsiString;
+  NoticeText: String;
 begin
   ModePage := CreateInputOptionPage(wpWelcome, 'Shiftline is already installed', InstalledVersionText, 'What do you want to do?', True, False);
   ModePage.Add('Update or repair: install this version over the existing one (settings and presets are kept)');
   ModePage.Add('Uninstall Shiftline');
   ModePage.Values[0] := True;
   ModePage.CheckListBox.OnClickCheck := @ModeClickCheck;
+
+  { The licence page shows the plain GPL text; the permission for SimHub and the third-party parts follow on their own page. }
+  ExtractTemporaryFile('NOTICE.txt');
+  if LoadStringFromFile(ExpandConstant('{tmp}\NOTICE.txt'), Notice) then
+  begin
+    { The text box needs Windows line ends, whatever the file came with. }
+    NoticeText := String(Notice);
+    StringChangeEx(NoticeText, #13#10, #10, True);
+    StringChangeEx(NoticeText, #10, #13#10, True);
+    CreateOutputMsgMemoPage(wpLicense, 'Additional permission and third-party parts',
+      'These terms belong to the licence of Shiftline.', 'When you are ready to continue, click Next.', AnsiString(NoticeText));
+  end;
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;

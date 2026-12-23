@@ -253,7 +253,7 @@ $script:AreaRules = @(
     @{ Area = 'Installer, updater, release'; Pattern = '^(installer/|tools/make-release|plugin/Shiftline/(TrackPack|UpdateService))' },
     @{ Area = 'LED';                         Pattern = '^(tools/(Shiftline\.plugin\.js|gen\.py|check\.py|loader\.js|test_)|plugin/Shiftline/(Led|Preset|ColourTheme))' },
     @{ Area = 'Overlays, Track Map';         Pattern = '^plugin/Shiftline/(Overlays/|.*(Overlay|Standings|BattleBar|TrackMap))' },
-    @{ Area = 'Docs';                        Pattern = '^(docs/|README|LICENSE)' },
+    @{ Area = 'Docs';                        Pattern = '^(docs/|README|LICENSE|NOTICE)' },
     @{ Area = 'Dev tools';                   Pattern = '^tools/' }
 )
 

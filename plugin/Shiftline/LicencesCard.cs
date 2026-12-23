@@ -106,6 +106,8 @@ namespace Shiftline.Plugin
             _body.Children.Add(Label("SHIFTLINE", 16));
             TextBlock own = Hint("GNU General Public License v3 or later, with an additional permission for SimHub. ", 4);
             own.Inlines.Add(Link("Licence text", "https://github.com/rauwman/Shiftline/blob/main/LICENSE.txt"));
+            own.Inlines.Add(new Run(", "));
+            own.Inlines.Add(Link("Additional permission and third-party parts", "https://github.com/rauwman/Shiftline/blob/main/NOTICE.txt"));
             _body.Children.Add(own);
 
             _body.Children.Add(Label("TRACK SHAPES", 16));

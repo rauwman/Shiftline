@@ -117,7 +117,7 @@ Shiftline is free and open source under the GNU General Public License v3 or lat
 
 ## License
 
-GNU GPL v3 or later with an additional permission for SimHub, see `LICENSE.txt`.
+GNU GPL v3 or later, see `LICENSE.txt`, with an additional permission for SimHub, see `NOTICE.txt`. `NOTICE.txt` also lists the third-party parts and their licences.
 
 The overlays include the fonts Inter and Saira SemiCondensed under the SIL Open Font License 1.1, see `plugin/Shiftline/Assets/Fonts`.
 

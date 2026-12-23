@@ -1,0 +1,33 @@
+Shiftline - LED shift lights, overlays and track map for SimHub
+Copyright (C) 2026 rauwman
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License in LICENSE.txt for more
+details.
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it with
+SimHub (or a modified version of SimHub), containing parts covered by the terms
+of the SimHub licence, the licensors of this Program grant you additional
+permission to convey the resulting work.
+
+Third-party parts keep their own licences:
+- Country flags (plugin/Shiftline/Assets/Flags): flag-icons, MIT License,
+  see LICENSE-flag-icons.txt in that folder.
+- iRating estimate (plugin/Shiftline/Overlays/IRatingEstimate.cs): ported from
+  irating-rs by Tobias Bieniek, MIT License / Apache License 2.0.
+- Fonts Inter and Saira SemiCondensed (plugin/Shiftline/Assets/Fonts): SIL Open
+  Font License 1.1, see the OFL-*.txt files in that folder.
+- Track data (data/tracks): layouts from SIMRacingApps under the Apache License
+  2.0, layouts from OpenStreetMap under the Open Database License (ODbL) 1.0,
+  layouts traced from freely licensed pictures under their own licences (for
+  example Creative Commons Attribution-ShareAlike 3.0, CC BY-SA 3.0; authors
+  and changes are named in data/tracks/LICENSES/CC-BY-SA), see
+  data/tracks/LICENSES.
